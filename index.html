@@ -674,13 +674,14 @@
     <!-- ADMIN STATUS BAR (only shown when authenticated as admin) -->
     <div class="admin-bar no-print" id="admin-bar" style="display: none;">
       <div>
-        <strong style="color: var(--lime);" id="admin-mode-label">🔓 Modo Administrador Activo</strong>
-        <div style="font-size: 0.85em; color: var(--text-muted);" id="admin-pending-count">Los cambios se publican directo a GitHub para que Miguel los vea.</div>
+        <strong style="color: var(--lime);" id="admin-mode-label">🔓 Sesión: Builes</strong>
+        <div style="font-size: 0.85em; color: var(--text-muted);" id="admin-pending-count">Puedes marcar meses, registrar abonos y subir fotos de comprobantes.</div>
       </div>
       <div class="filter-group">
-        <button type="button" class="btn btn-success btn-sm" id="btn-publish-github">☁️ Guardar y Publicar en GitHub</button>
+        <button type="button" class="btn btn-success btn-sm" id="btn-publish-github">☁️ Guardar y Publicar</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-open-gh-connect">⚙️ Conexión GitHub</button>
         <button type="button" class="btn btn-outline btn-sm" id="btn-download-json">💾 Descargar pagos.json</button>
-        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-logout-admin">🚪 Salir de Admin</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-logout-admin">🚪 Cerrar sesión</button>
       </div>
     </div>
 
@@ -838,6 +839,7 @@
           </div>
 
           <div id="edit-abonos-list" style="margin-top: 12px;"></div>
+          <div id="staged-receipts-box" style="margin-top: 12px;"></div>
         </div>
 
         <div class="toolbar">
@@ -928,22 +930,47 @@
   <div class="modal-backdrop" id="modal-admin-login" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
     <div class="modal-box">
       <div class="modal-header">
-        <strong id="admin-login-title" style="color: var(--cyan);">🔐 Acceso de Administrador</strong>
+        <strong id="admin-login-title" style="color: var(--cyan);">🔐 Iniciar Sesión — Administrador</strong>
         <button type="button" class="btn btn-outline btn-sm" id="btn-close-admin-login">✕ Cerrar</button>
       </div>
       <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.92em;">
-        Solo el propietario del repositorio puede registrar pagos, abonos y subir comprobantes. Ingresa tu <strong>Token de GitHub</strong> (con permiso de escritura en <code>Cuenta-Miguel-</code>):
+        Ingresa tu usuario y contraseña para registrar pagos, abonos y subir fotos de comprobantes.
       </p>
+      <div class="field-col" style="margin-bottom: 10px;">
+        <label for="input-admin-user">Usuario</label>
+        <input type="text" id="input-admin-user" class="form-input" placeholder="Usuario" autocomplete="username" />
+      </div>
       <div class="field-col" style="margin-bottom: 12px;">
-        <label for="input-gh-token">Token de GitHub (PAT)</label>
-        <input type="password" id="input-gh-token" class="form-input" placeholder="github_pat_..." autocomplete="off" />
+        <label for="input-admin-pass">Contraseña</label>
+        <input type="password" id="input-admin-pass" class="form-input" placeholder="Contraseña" autocomplete="current-password" />
       </div>
       <label style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 0.9em; color: var(--text-muted); cursor: pointer;">
-        <input type="checkbox" id="chk-remember-token" checked style="width: 18px; height: 18px; accent-color: var(--cyan);" />
-        <span>Recordar token solo en este dispositivo</span>
+        <input type="checkbox" id="chk-remember-admin" checked style="width: 18px; height: 18px; accent-color: var(--cyan);" />
+        <span>Mantener sesión abierta en este dispositivo</span>
       </label>
       <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn btn-primary" id="btn-verify-token">🔓 Verificar y entrar</button>
+        <button type="button" class="btn btn-primary" id="btn-admin-login">🔓 Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONEXIÓN CON GITHUB (OPCIONAL 1 VEZ POR DISPOSITIVO) -->
+  <div class="modal-backdrop" id="modal-gh-connect" role="dialog" aria-modal="true" aria-labelledby="gh-connect-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="gh-connect-title" style="color: var(--cyan);">⚙️ Conexión Automática con GitHub</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-gh-connect">✕ Cerrar</button>
+      </div>
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.9em;">
+        Para que el botón <strong>☁️ Guardar y Publicar</strong> suba los cambios y las fotos directo desde tu celular sin usar computador, conecta tu Token de GitHub una sola vez en este dispositivo:
+      </p>
+      <div class="field-col" style="margin-bottom: 12px;">
+        <label for="input-gh-token">Token de GitHub (opcional)</label>
+        <input type="password" id="input-gh-token" class="form-input" placeholder="github_pat_..." autocomplete="off" />
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <button type="button" class="btn btn-primary" id="btn-verify-token" style="flex: 1;">✅ Guardar conexión</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-clear-token">🗑️ Desconectar</button>
       </div>
     </div>
   </div>
@@ -973,7 +1000,9 @@
       };
 
       const PREF_KEY = 'cuenta_miguel_prefs_v1';
+      const ADMIN_SESSION_KEY = 'cuenta_miguel_admin_session_v1';
       const TOKEN_KEY = 'cuenta_miguel_gh_token_v1';
+      const ADMIN_HASH = '789b1e0ffeadb1582415bac4880f7e9729785b556f9c9d3bf9042c5609af40a7';
 
       let baseData = JSON.parse(JSON.stringify(DEFAULT_DATA));
       let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -985,11 +1014,15 @@
 
       let ui = {
         isAdmin: false,
-        adminModeType: null, // 'github' | 'local'
         ghToken: '',
         largeText: false,
         publishing: false
       };
+
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
 
       function pad2(n) { return String(n).padStart(2, '0'); }
       function ymKey(year, month) { return `${year}-${pad2(month)}`; }
@@ -1597,13 +1630,30 @@
         document.getElementById('admin-bar').style.display = ui.isAdmin ? 'flex' : 'none';
         document.getElementById('edit-panel').style.display = ui.isAdmin ? 'block' : 'none';
         if (ui.isAdmin) {
-          const stagedCount = Object.keys(stagedImages).length;
-          document.getElementById('admin-mode-label').textContent =
-            ui.adminModeType === 'github' ? '🔓 Administrador conectado a GitHub' : '🛠️ Administrador (Modo local sin token)';
-          document.getElementById('btn-publish-github').style.display = ui.adminModeType === 'github' ? 'inline-flex' : 'none';
-          document.getElementById('admin-pending-count').textContent = stagedCount > 0
-            ? `${stagedCount} comprobante(s) nuevo(s) listo(s) para publicar.`
+          const stagedKeys = Object.keys(stagedImages);
+          document.getElementById('admin-mode-label').textContent = ui.ghToken
+            ? '🔓 Sesión: Builes (conectado a GitHub)'
+            : '🔓 Sesión: Builes (modo descarga local)';
+          document.getElementById('admin-pending-count').textContent = stagedKeys.length > 0
+            ? `${stagedKeys.length} comprobante(s) nuevo(s) listo(s) para guardar.`
             : 'Puedes marcar meses, registrar abonos y subir fotos desde cámara o galería.';
+
+          const stagedBox = document.getElementById('staged-receipts-box');
+          if (stagedKeys.length > 0) {
+            let sHtml = `<div style="font-size:0.86em;font-weight:700;color:var(--lime);margin-bottom:6px;">Comprobantes nuevos listos (carpeta comprobantes/):</div><div style="display:flex;flex-wrap:wrap;gap:8px;">`;
+            stagedKeys.forEach(p => {
+              const imgObj = stagedImages[p];
+              sHtml += `<div class="receipt-preview-chip">
+                <img src="${imgObj.dataUrl}" alt="${imgObj.filename}" />
+                <span>${imgObj.filename}</span>
+                <a class="btn btn-outline btn-sm" href="${imgObj.dataUrl}" download="${imgObj.filename}" style="min-height:28px;padding:2px 8px;">⬇️</a>
+              </div>`;
+            });
+            sHtml += `</div>`;
+            stagedBox.innerHTML = sHtml;
+          } else {
+            stagedBox.innerHTML = '';
+          }
         }
 
         const metrics = buildRowsAndMetrics();
@@ -1663,7 +1713,9 @@
       async function publishAllToGitHub() {
         if (ui.publishing) return;
         if (!ui.ghToken) {
-          showToast('Necesitas un token válido de GitHub para publicar.');
+          document.getElementById('input-gh-token').value = '';
+          document.getElementById('modal-gh-connect').classList.add('open');
+          showToast('Conecta tu Token de GitHub una sola vez o usa "Descargar pagos.json".');
           return;
         }
         const btn = document.getElementById('btn-publish-github');
@@ -1692,7 +1744,7 @@
         } finally {
           ui.publishing = false;
           btn.disabled = false;
-          btn.textContent = '☁️ Guardar y Publicar en GitHub';
+          btn.textContent = '☁️ Guardar y Publicar';
         }
       }
 
@@ -1844,21 +1896,68 @@
         showToast('Abono agregado. Pulsa "Guardar y Publicar en GitHub" arriba.');
       });
 
-      // Admin Login / Logout / Actions
+      // Admin Login / Logout / GitHub Connection
       function openAdminLoginModal() {
-        document.getElementById('input-gh-token').value = ui.ghToken || '';
+        document.getElementById('input-admin-user').value = '';
+        document.getElementById('input-admin-pass').value = '';
         document.getElementById('modal-admin-login').classList.add('open');
+        setTimeout(() => document.getElementById('input-admin-user').focus(), 50);
       }
 
-      document.getElementById('btn-open-admin').addEventListener('click', openAdminLoginModal);
+      document.getElementById('btn-open-admin').addEventListener('click', () => {
+        if (ui.isAdmin) {
+          document.querySelector('[data-tab="detalle"]').click();
+        } else {
+          openAdminLoginModal();
+        }
+      });
+
       document.getElementById('btn-close-admin-login').addEventListener('click', () => {
         document.getElementById('modal-admin-login').classList.remove('open');
+      });
+
+      async function handleAdminLogin() {
+        const user = document.getElementById('input-admin-user').value.trim();
+        const pass = document.getElementById('input-admin-pass').value;
+        if (!user || !pass) {
+          showToast('Ingresa usuario y contraseña.');
+          return;
+        }
+        const hash = await sha256Hex(`${user}:${pass}`);
+        if (hash !== ADMIN_HASH) {
+          showToast('Usuario o contraseña incorrectos.');
+          return;
+        }
+        ui.isAdmin = true;
+        if (document.getElementById('chk-remember-admin').checked) {
+          try { localStorage.setItem(ADMIN_SESSION_KEY, ADMIN_HASH); } catch {}
+        }
+        try { ui.ghToken = localStorage.getItem(TOKEN_KEY) || ''; } catch {}
+        document.getElementById('modal-admin-login').classList.remove('open');
+        renderAll();
+        showToast('✅ Bienvenido, Builes.');
+      }
+
+      document.getElementById('btn-admin-login').addEventListener('click', handleAdminLogin);
+      document.getElementById('input-admin-user').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAdminLogin();
+      });
+      document.getElementById('input-admin-pass').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAdminLogin();
+      });
+
+      document.getElementById('btn-open-gh-connect').addEventListener('click', () => {
+        document.getElementById('input-gh-token').value = ui.ghToken || '';
+        document.getElementById('modal-gh-connect').classList.add('open');
+      });
+      document.getElementById('btn-close-gh-connect').addEventListener('click', () => {
+        document.getElementById('modal-gh-connect').classList.remove('open');
       });
 
       document.getElementById('btn-verify-token').addEventListener('click', async () => {
         const token = document.getElementById('input-gh-token').value.trim();
         if (!token) {
-          showToast('Pega tu Token de GitHub para continuar.');
+          showToast('Pega tu Token de GitHub para conectarlo.');
           return;
         }
         const btn = document.getElementById('btn-verify-token');
@@ -1871,29 +1970,32 @@
             return;
           }
           ui.ghToken = token;
-          ui.isAdmin = true;
-          ui.adminModeType = 'github';
-          if (document.getElementById('chk-remember-token').checked) {
-            try { localStorage.setItem(TOKEN_KEY, token); } catch {}
-          }
-          document.getElementById('modal-admin-login').classList.remove('open');
+          try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+          document.getElementById('modal-gh-connect').classList.remove('open');
           renderAll();
-          showToast('✅ Bienvenido, Juan. Modo Administrador activado.');
+          showToast('✅ GitHub conectado en este dispositivo.');
         } catch {
           showToast('No se pudo conectar con GitHub para verificar el token.');
         } finally {
           btn.disabled = false;
-          btn.textContent = '🔓 Verificar y entrar';
+          btn.textContent = '✅ Guardar conexión';
         }
+      });
+
+      document.getElementById('btn-clear-token').addEventListener('click', () => {
+        ui.ghToken = '';
+        try { localStorage.removeItem(TOKEN_KEY); } catch {}
+        document.getElementById('input-gh-token').value = '';
+        document.getElementById('modal-gh-connect').classList.remove('open');
+        renderAll();
+        showToast('Conexión con GitHub removida de este dispositivo.');
       });
 
       document.getElementById('btn-logout-admin').addEventListener('click', () => {
         ui.isAdmin = false;
-        ui.adminModeType = null;
-        ui.ghToken = '';
-        try { localStorage.removeItem(TOKEN_KEY); } catch {}
+        try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
         renderAll();
-        showToast('Saliste del Modo Administrador (vista solo lectura).');
+        showToast('Sesión cerrada (vista solo lectura).');
       });
 
       document.getElementById('btn-publish-github').addEventListener('click', publishAllToGitHub);
@@ -1925,22 +2027,16 @@
         loadPrefs();
         await loadPagosJson();
 
-        // Auto-unlock only if ?admin=1 AND saved valid token exists in this device
         const params = new URLSearchParams(window.location.search);
         const wantsAdmin = params.get('admin') === '1';
-        let savedToken = '';
-        try { savedToken = localStorage.getItem(TOKEN_KEY) || ''; } catch {}
 
-        if (wantsAdmin && savedToken) {
-          try {
-            const ok = await verifyGitHubToken(savedToken);
-            if (ok) {
-              ui.ghToken = savedToken;
-              ui.isAdmin = true;
-              ui.adminModeType = 'github';
-            }
-          } catch {}
-        }
+        try {
+          const savedSession = localStorage.getItem(ADMIN_SESSION_KEY);
+          if (savedSession === ADMIN_HASH) {
+            ui.isAdmin = true;
+            ui.ghToken = localStorage.getItem(TOKEN_KEY) || '';
+          }
+        } catch {}
 
         renderAll();
         if (wantsAdmin && !ui.isAdmin) {
