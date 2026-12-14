@@ -548,6 +548,91 @@
       color: var(--text-muted);
     }
 
+    /* Year Accordion in Tab 2 */
+    .year-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .year-acc-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .year-acc-item.open {
+      border-color: var(--cyan-border);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.08);
+    }
+
+    .year-acc-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .year-acc-btn:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .year-acc-item.open .year-acc-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .year-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .year-acc-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      color: var(--cyan);
+      font-weight: 800;
+      transition: transform 0.15s ease;
+    }
+
+    .year-acc-item.open .year-acc-chevron {
+      transform: rotate(90deg);
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+    }
+
+    .year-acc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: calc(0.88rem * var(--font-scale));
+    }
+
+    .year-acc-body {
+      padding: 12px;
+      background: var(--surface);
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -658,6 +743,9 @@
         </button>
         <button type="button" class="btn btn-ghost-light" id="btn-print">
           🖨️ Imprimir / PDF
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-open-admin">
+          🔐 Iniciar sesión
         </button>
       </div>
     </div>
@@ -858,31 +946,12 @@
 
         <div id="filtered-summary" class="intro-card" style="padding: 12px 16px; margin-bottom: 14px;"></div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Año</th>
-                <th>Mes</th>
-                <th>Capital del mes</th>
-                <th>Interés (1,5%)</th>
-                <th>Estado</th>
-                <th>Valor Pagado</th>
-                <th>Comprobante</th>
-              </tr>
-            </thead>
-            <tbody id="detail-tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="mobile-list" id="detail-mobile"></div>
+        <div class="year-acc-list" id="detail-accordion"></div>
       </div>
     </section>
 
     <div class="footnote">
       Actualizado automáticamente al mes actual · Todos los valores en pesos colombianos (COP).
-      <button type="button" class="admin-trigger-link no-print" id="btn-open-admin" title="Acceso administrador">🔒</button>
     </div>
   </main>
 
@@ -1016,7 +1085,8 @@
         isAdmin: false,
         ghToken: '',
         largeText: false,
-        publishing: false
+        publishing: false,
+        openYear: null
       };
 
       async function sha256Hex(str) {
@@ -1513,67 +1583,147 @@
           `Mostrando <strong>${filtered.length} meses</strong> · ` +
           `Intereses del filtro: <strong class="tabular">${fmtCOP(sumInt)}</strong> · ` +
           `Pagado en estos meses: <strong class="tabular" style="color:var(--lime);">${fmtCOP(sumPaid)}</strong> · ` +
-          `Sin pagar en estos meses: <strong class="tabular" style="color:var(--red);">${fmtCOP(Math.max(0, sumInt - sumPaid))}</strong>`;
+          `Sin pagar en estos meses: <strong class="tabular" style="color:var(--red);">${fmtCOP(Math.max(0, sumInt - sumPaid))}</strong> ` +
+          `<span style="display:block;font-size:0.86em;color:var(--text-muted);margin-top:4px;">Toca cualquier año para ver sus meses (al abrir otro año se contrae el anterior).</span>`;
 
-        const tbody = document.getElementById('detail-tbody');
-        const mobile = document.getElementById('detail-mobile');
-        tbody.innerHTML = '';
-        mobile.innerHTML = '';
+        const container = document.getElementById('detail-accordion');
+        container.innerHTML = '';
 
+        // Group filtered months by year
+        const groups = [];
+        const groupMap = {};
         filtered.forEach(r => {
-          const tr = document.createElement('tr');
-          if (r.paid) tr.className = 'row-paid';
+          if (!groupMap[r.year]) {
+            groupMap[r.year] = { year: r.year, rows: [], paidSum: 0, pendSum: 0, paidCnt: 0, pendCnt: 0 };
+            groups.push(groupMap[r.year]);
+          }
+          const g = groupMap[r.year];
+          g.rows.push(r);
+          const pVal = r.paid ? r.paidAmount : 0;
+          const uVal = Math.max(0, r.interest - pVal);
+          g.paidSum += pVal;
+          g.pendSum += uVal;
+          if (r.paid) g.paidCnt++;
+          else g.pendCnt++;
+        });
 
-          const statusHtml = ui.isAdmin
-            ? `<button type="button" class="toggle-pay-btn ${r.paid ? 'is-paid' : 'is-pending'}" data-key="${r.key}" data-int="${r.interest}">
-                ${r.paid ? '✓ Pagado (clic para cambiar)' : '• Pendiente (clic para marcar)'}
-               </button>`
-            : `<span class="badge ${r.paid ? 'badge-paid' : 'badge-pending'}">${r.paid ? '✓ Pagado' : '• Pendiente'}</span>`;
+        // If user filtered to a single specific year, auto-open it
+        if (fYear !== 'all' && groups.length === 1) {
+          ui.openYear = groups[0].year;
+        } else if (ui.openYear !== null && !groupMap[ui.openYear]) {
+          ui.openYear = null;
+        }
 
-          const paidInputHtml = ui.isAdmin
-            ? `<input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paid ? r.paidAmount : 0}" min="0" step="50000" style="width:140px; min-height:38px;" ${r.paid ? '' : 'disabled'} />`
-            : `<span class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</span>`;
+        groups.forEach(g => {
+          const isOpen = ui.openYear === g.year;
+          const item = document.createElement('div');
+          item.className = `year-acc-item ${isOpen ? 'open' : ''}`;
 
-          let receiptCellHtml = '<span style="color:var(--text-dim);">—</span>';
-          if (r.comprobante && ui.isAdmin) {
-            receiptCellHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${r.comprobante}" data-title="${MONTHS_ES[r.month - 1]} ${r.year}">📎 Ver</button>
-              <button type="button" class="btn btn-primary btn-sm upload-month-btn" data-key="${r.key}" data-year="${r.year}" data-month="${r.month}">📷 Cambiar</button>
+          let statusBadge = `<span class="badge badge-pending">${g.pendCnt} pend.</span>`;
+          if (g.pendCnt === 0) statusBadge = `<span class="badge badge-paid">Todo pagado (${g.paidCnt}/${g.rows.length})</span>`;
+          else if (g.paidCnt > 0) statusBadge = `<span class="badge badge-capital">${g.paidCnt} pag. · ${g.pendCnt} pend.</span>`;
+
+          let bodyHtml = '';
+          if (isOpen) {
+            let rowsHtml = '';
+            let mobileHtml = '';
+
+            g.rows.forEach(r => {
+              const statusHtml = ui.isAdmin
+                ? `<button type="button" class="toggle-pay-btn ${r.paid ? 'is-paid' : 'is-pending'}" data-key="${r.key}" data-int="${r.interest}">
+                    ${r.paid ? '✓ Pagado (clic para cambiar)' : '• Pendiente (clic para marcar)'}
+                   </button>`
+                : `<span class="badge ${r.paid ? 'badge-paid' : 'badge-pending'}">${r.paid ? '✓ Pagado' : '• Pendiente'}</span>`;
+
+              const paidInputHtml = ui.isAdmin
+                ? `<input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paid ? r.paidAmount : 0}" min="0" step="50000" style="width:140px; min-height:38px;" ${r.paid ? '' : 'disabled'} />`
+                : `<span class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</span>`;
+
+              let receiptCellHtml = '<span style="color:var(--text-dim);">—</span>';
+              if (r.comprobante && ui.isAdmin) {
+                receiptCellHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${r.comprobante}" data-title="${MONTHS_ES[r.month - 1]} ${r.year}">📎 Ver</button>
+                  <button type="button" class="btn btn-primary btn-sm upload-month-btn" data-key="${r.key}" data-year="${r.year}" data-month="${r.month}">📷 Cambiar</button>
+                </div>`;
+              } else if (r.comprobante) {
+                receiptCellHtml = `<button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${r.comprobante}" data-title="${MONTHS_ES[r.month - 1]} ${r.year}">📎 Ver recibo</button>`;
+              } else if (ui.isAdmin) {
+                receiptCellHtml = `<button type="button" class="btn btn-outline btn-sm upload-month-btn" data-key="${r.key}" data-year="${r.year}" data-month="${r.month}">📷 Subir foto</button>`;
+              }
+
+              rowsHtml += `<tr class="${r.paid ? 'row-paid' : ''}">
+                <td class="tabular">${r.idx + 1}</td>
+                <td><strong>${MONTHS_ES[r.month - 1]}</strong></td>
+                <td class="tabular">${fmtCOP(r.capital)}</td>
+                <td class="tabular">${fmtCOP(r.interest)}</td>
+                <td>${statusHtml}</td>
+                <td>${paidInputHtml}</td>
+                <td>${receiptCellHtml}</td>
+              </tr>`;
+
+              mobileHtml += `<div class="mobile-row-card ${r.paid ? 'is-paid' : 'is-pending'}">
+                <div class="mobile-row-top">
+                  <strong>#${r.idx + 1} · ${MONTHS_ES[r.month - 1]} ${r.year}</strong>
+                  ${statusHtml}
+                </div>
+                <div class="mobile-row-meta">
+                  <div>Interés: <strong class="tabular">${fmtCOP(r.interest)}</strong></div>
+                  <div>Pagado: <strong class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</strong></div>
+                  <div>Capital: <span class="tabular">${fmtCOP(r.capital)}</span></div>
+                  <div>${receiptCellHtml}</div>
+                </div>
+                ${ui.isAdmin && r.paid ? `<div><label style="font-size:0.85em;font-weight:700;color:var(--cyan);">Valor pagado:</label> <input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paidAmount}" min="0" step="50000" style="width:100%;margin-top:4px;" /></div>` : ''}
+              </div>`;
+            });
+
+            bodyHtml = `<div class="year-acc-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Mes</th>
+                      <th>Capital del mes</th>
+                      <th>Interés (1,5%)</th>
+                      <th>Estado</th>
+                      <th>Valor Pagado</th>
+                      <th>Comprobante</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+              <div class="mobile-list">${mobileHtml}</div>
             </div>`;
-          } else if (r.comprobante) {
-            receiptCellHtml = `<button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${r.comprobante}" data-title="${MONTHS_ES[r.month - 1]} ${r.year}">📎 Ver recibo</button>`;
-          } else if (ui.isAdmin) {
-            receiptCellHtml = `<button type="button" class="btn btn-outline btn-sm upload-month-btn" data-key="${r.key}" data-year="${r.year}" data-month="${r.month}">📷 Subir foto</button>`;
           }
 
-          tr.innerHTML = `
-            <td class="tabular">${r.idx + 1}</td>
-            <td class="tabular"><strong>${r.year}</strong></td>
-            <td>${MONTHS_ES[r.month - 1]}</td>
-            <td class="tabular">${fmtCOP(r.capital)}</td>
-            <td class="tabular">${fmtCOP(r.interest)}</td>
-            <td>${statusHtml}</td>
-            <td>${paidInputHtml}</td>
-            <td>${receiptCellHtml}</td>
+          item.innerHTML = `
+            <button type="button" class="year-acc-btn" data-year="${g.year}" aria-expanded="${isOpen}">
+              <div class="year-acc-left">
+                <span class="year-acc-chevron">▸</span>
+                <div>
+                  <strong class="tabular" style="font-size:1.15em;">Año ${g.year}</strong>
+                  <span style="color:var(--text-muted); font-size:0.88em; margin-left:6px;">(${g.rows.length} ${g.rows.length === 1 ? 'mes' : 'meses'})</span>
+                </div>
+              </div>
+              <div class="year-acc-meta tabular">
+                ${statusBadge}
+                <span style="color:var(--lime); font-weight:700;">Pag: ${fmtCOP(g.paidSum)}</span>
+                <span style="color:var(--red); font-weight:700;">Pend: ${fmtCOP(g.pendSum)}</span>
+              </div>
+            </button>
+            ${bodyHtml}
           `;
-          tbody.appendChild(tr);
+          container.appendChild(item);
+        });
 
-          const mCard = document.createElement('div');
-          mCard.className = `mobile-row-card ${r.paid ? 'is-paid' : 'is-pending'}`;
-          mCard.innerHTML = `
-            <div class="mobile-row-top">
-              <strong>#${r.idx + 1} · ${MONTHS_ES[r.month - 1]} ${r.year}</strong>
-              ${statusHtml}
-            </div>
-            <div class="mobile-row-meta">
-              <div>Interés: <strong class="tabular">${fmtCOP(r.interest)}</strong></div>
-              <div>Pagado: <strong class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</strong></div>
-              <div>Capital: <span class="tabular">${fmtCOP(r.capital)}</span></div>
-              <div>${receiptCellHtml}</div>
-            </div>
-            ${ui.isAdmin && r.paid ? `<div><label style="font-size:0.85em;font-weight:700;color:var(--cyan);">Valor pagado:</label> <input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paidAmount}" min="0" step="50000" style="width:100%;margin-top:4px;" /></div>` : ''}
-          `;
-          mobile.appendChild(mCard);
+        // Accordion toggle: clicking a year opens it and collapses any other open year
+        document.querySelectorAll('.year-acc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const yr = Number(btn.dataset.year);
+            ui.openYear = (ui.openYear === yr) ? null : yr;
+            renderDetailTable(metrics);
+          });
         });
 
         // View receipt buttons (both Tab 1 Abonos and Tab 2)
@@ -1629,6 +1779,14 @@
 
         document.getElementById('admin-bar').style.display = ui.isAdmin ? 'flex' : 'none';
         document.getElementById('edit-panel').style.display = ui.isAdmin ? 'block' : 'none';
+        const topLoginBtn = document.getElementById('btn-open-admin');
+        if (ui.isAdmin) {
+          topLoginBtn.textContent = '🔓 Builes';
+          topLoginBtn.classList.add('active');
+        } else {
+          topLoginBtn.textContent = '🔐 Iniciar sesión';
+          topLoginBtn.classList.remove('active');
+        }
         if (ui.isAdmin) {
           const stagedKeys = Object.keys(stagedImages);
           document.getElementById('admin-mode-label').textContent = ui.ghToken
