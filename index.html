@@ -373,6 +373,7 @@
       user-select: none;
     }
     .m-pill.paid { background: var(--lime-soft); color: var(--lime); border-color: var(--lime-border); }
+    .m-pill.partial { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
     .m-pill.pending { background: var(--red-soft); color: #fca5a5; border-color: var(--red-border); }
     .m-pill.empty { background: rgba(30, 41, 59, 0.55); color: var(--text-dim); border-color: var(--border); font-weight: 500; }
 
@@ -520,6 +521,7 @@
       cursor: pointer;
     }
     .toggle-pay-btn.is-paid { background: var(--lime-soft); color: var(--lime); border-color: var(--lime-border); }
+    .toggle-pay-btn.is-partial { background: rgba(250, 204, 21, 0.14); color: #facc15; border-color: rgba(250, 204, 21, 0.35); }
     .toggle-pay-btn.is-pending { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
 
     .mobile-list { display: none; flex-direction: column; gap: 10px; }
@@ -538,6 +540,7 @@
       gap: 8px;
     }
     .mobile-row-card.is-paid { border-left: 5px solid var(--lime); }
+    .mobile-row-card.is-partial { border-left: 5px solid #facc15; }
     .mobile-row-card.is-pending { border-left: 5px solid var(--red-strong); }
     .mobile-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .mobile-row-meta {
@@ -759,20 +762,6 @@
   </nav>
 
   <main>
-    <!-- ADMIN STATUS BAR (only shown when authenticated as admin) -->
-    <div class="admin-bar no-print" id="admin-bar" style="display: none;">
-      <div>
-        <strong style="color: var(--lime);" id="admin-mode-label">🔓 Sesión: Builes</strong>
-        <div style="font-size: 0.85em; color: var(--text-muted);" id="admin-pending-count">Puedes marcar meses, registrar abonos y subir fotos de comprobantes.</div>
-      </div>
-      <div class="filter-group">
-        <button type="button" class="btn btn-success btn-sm" id="btn-publish-github">☁️ Guardar y Publicar</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-open-gh-connect">⚙️ Conexión GitHub</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-download-json">💾 Descargar pagos.json</button>
-        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-logout-admin">🚪 Cerrar sesión</button>
-      </div>
-    </div>
-
     <!-- TAB 1: RESUMEN CLARO -->
     <section id="tab-resumen" class="tab-panel active">
       <div class="intro-card">
@@ -885,14 +874,11 @@
 
         <!-- Admin Abono Creator (ONLY visible in admin mode) -->
         <div class="edit-panel no-print" id="edit-panel" style="display: none;">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-            <div>
-              <strong style="color: var(--cyan);">Registrar nuevo abono con foto del comprobante</strong>
-              <div style="font-size: 0.86em; color: var(--text-muted);">
-                Al adjuntar foto en un mes o abono, se guarda automáticamente como <code>Mes_Año.jpg</code> (ej. <code>Abril_2020.jpg</code>).
-              </div>
+          <div>
+            <strong style="color: var(--cyan);">Registrar nuevo abono</strong>
+            <div style="font-size: 0.86em; color: var(--text-muted);">
+              Si el abono es para <strong>intereses</strong>, se autocompletan los meses pendientes en orden hasta donde alcance el valor (y el sobrante queda como abono parcial en el siguiente mes), asociando la foto del recibo a esos meses.
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-default">↺ Descartar cambios sin publicar</button>
           </div>
 
           <div class="abono-form-grid">
@@ -907,7 +893,7 @@
             <div class="field-col">
               <label for="abono-tipo">Aplicar a</label>
               <select id="abono-tipo" class="form-select">
-                <option value="intereses">Intereses pendientes</option>
+                <option value="intereses">Intereses (autocompleta meses)</option>
                 <option value="capital">Abono a capital</option>
               </select>
             </div>
@@ -923,11 +909,10 @@
             <input type="file" id="input-abono-camera" accept="image/*" capture="environment" style="display:none;" />
             <input type="file" id="input-abono-gallery" accept="image/*" style="display:none;" />
             <span id="abono-receipt-preview"></span>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-add-abono" style="margin-left: auto;">➕ Agregar Abono</button>
+            <button type="button" class="btn btn-success btn-sm" id="btn-add-abono" style="margin-left: auto;">💾 Guardar Abono</button>
           </div>
 
           <div id="edit-abonos-list" style="margin-top: 12px;"></div>
-          <div id="staged-receipts-box" style="margin-top: 12px;"></div>
         </div>
 
         <div class="toolbar">
@@ -989,7 +974,7 @@
       <div id="month-upload-preview-wrap" style="display: none; text-align: center;">
         <img id="month-upload-preview" class="modal-img" alt="Vista previa del comprobante" style="max-height: 45vh;" />
         <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
-          <button type="button" class="btn btn-success" id="btn-confirm-month-upload">✅ Adjuntar este recibo</button>
+          <button type="button" class="btn btn-success" id="btn-confirm-month-upload">💾 Guardar comprobante y pago</button>
         </div>
       </div>
     </div>
@@ -1062,7 +1047,7 @@
       <div class="field-col" style="margin-bottom: 10px;">
         <label for="edit-abono-tipo">Aplicar a</label>
         <select id="edit-abono-tipo" class="form-select">
-          <option value="intereses">Intereses pendientes</option>
+          <option value="intereses">Intereses (autocompleta meses)</option>
           <option value="capital">Abono a capital</option>
         </select>
       </div>
@@ -1078,7 +1063,7 @@
         <span id="edit-abono-receipt-preview"></span>
       </div>
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
-        <button type="button" class="btn btn-success" id="btn-save-edit-abono" style="width: 100%;">✅ Guardar cambios del abono</button>
+        <button type="button" class="btn btn-success" id="btn-save-edit-abono" style="width: 100%;">💾 Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -1110,6 +1095,7 @@
 
       const PREF_KEY = 'cuenta_miguel_prefs_v1';
       const ADMIN_SESSION_KEY = 'cuenta_miguel_admin_session_v1';
+      const CREDS_SESSION_KEY = 'cuenta_miguel_admin_creds_v1';
       const TOKEN_KEY = 'cuenta_miguel_gh_token_v1';
       const ADMIN_HASH = '789b1e0ffeadb1582415bac4880f7e9729785b556f9c9d3bf9042c5609af40a7';
 
@@ -1133,6 +1119,7 @@
         publishing: false,
         openYear: null
       };
+      let pendingSaveCallback = null;
 
       async function sha256Hex(str) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -1322,8 +1309,16 @@
             return { ym: ymNum(d.year, d.month), valor: Number(a.valor) };
           });
 
-        const interestAbonosTotal = abonos
+        // Only unallocated interest abonos (e.g. legacy entries without asignacion, or excess sobrante)
+        const unallocatedInterestTotal = abonos
           .filter(a => a.tipo !== 'capital' && Number(a.valor) > 0)
+          .reduce((acc, a) => {
+            if (a.asignacion) return acc + (Number(a.sobrante) || 0);
+            return acc + Number(a.valor);
+          }, 0);
+
+        const totalAbonosLogged = abonos
+          .filter(a => Number(a.valor) > 0)
           .reduce((acc, a) => acc + Number(a.valor), 0);
 
         const capitalAbonosTotal = capitalAbonos.reduce((acc, a) => acc + a.valor, 0);
@@ -1343,6 +1338,8 @@
 
           const hasPaidKey = Object.prototype.hasOwnProperty.call(data.mesesPagados, key);
           const paidVal = hasPaidKey ? Math.max(0, Number(data.mesesPagados[key]) || 0) : 0;
+          const isFullPaid = paidVal >= monthInterest;
+          const isPartial = paidVal > 0 && paidVal < monthInterest;
 
           rows.push({
             key,
@@ -1350,7 +1347,8 @@
             month: m,
             capital: monthCap,
             interest: monthInterest,
-            paid: hasPaidKey,
+            paid: isFullPaid,
+            partial: isPartial,
             paidAmount: paidVal,
             comprobante: comprobantes[key] || null
           });
@@ -1359,27 +1357,35 @@
           if (m > 12) { m = 1; y++; }
         }
 
-        let paidCount = 0, pendingCount = 0, paidMonthsSum = 0, rawPendingInterest = 0;
+        let paidCount = 0, partialCount = 0, pendingCount = 0, paidMonthsSum = 0, rawPendingInterest = 0;
         const byYear = {};
 
         for (const r of rows) {
-          const unpaidVal = Math.max(0, r.interest - (r.paid ? r.paidAmount : 0));
-          if (r.paid) paidCount++; else pendingCount++;
-          paidMonthsSum += (r.paid ? r.paidAmount : 0);
+          const unpaidVal = Math.max(0, r.interest - r.paidAmount);
+          if (r.paid) paidCount++;
+          else {
+            pendingCount++;
+            if (r.partial) partialCount++;
+          }
+          paidMonthsSum += r.paidAmount;
           rawPendingInterest += unpaidVal;
 
           if (!byYear[r.year]) {
-            byYear[r.year] = { year: r.year, months: {}, paidCount: 0, pendingCount: 0, paidSum: 0, pendingSum: 0 };
+            byYear[r.year] = { year: r.year, months: {}, paidCount: 0, partialCount: 0, pendingCount: 0, paidSum: 0, pendingSum: 0 };
           }
           const yObj = byYear[r.year];
           yObj.months[r.month] = r;
-          if (r.paid) yObj.paidCount++; else yObj.pendingCount++;
-          yObj.paidSum += (r.paid ? r.paidAmount : 0);
+          if (r.paid) yObj.paidCount++;
+          else {
+            yObj.pendingCount++;
+            if (r.partial) yObj.partialCount++;
+          }
+          yObj.paidSum += r.paidAmount;
           yObj.pendingSum += unpaidVal;
         }
 
-        const pendingInterest = Math.max(0, rawPendingInterest - interestAbonosTotal);
-        const totalPaidAll = paidMonthsSum + interestAbonosTotal + capitalAbonosTotal;
+        const pendingInterest = Math.max(0, rawPendingInterest - unallocatedInterestTotal);
+        const totalPaidAll = paidMonthsSum + unallocatedInterestTotal + capitalAbonosTotal;
         const grandTotal = currentCapital + pendingInterest;
 
         const firstRow = rows[0];
@@ -1388,8 +1394,8 @@
 
         return {
           rows, abonos, capInit, rate, currentCapital, capitalAbonosTotal,
-          interestAbonosTotal, totalPaidAll, paidMonthsSum, paidCount,
-          pendingCount, totalMonths: rows.length, pendingInterest, grandTotal,
+          interestAbonosTotal: unallocatedInterestTotal, totalAbonosLogged, totalPaidAll, paidMonthsSum, paidCount,
+          partialCount, pendingCount, totalMonths: rows.length, pendingInterest, grandTotal,
           byYear, rangeLabel, lastRow
         };
       }
@@ -1408,9 +1414,9 @@
 
         document.getElementById('intro-explanation').innerHTML =
           `En agosto de 2019 se prestaron <strong>${fmtCOP(metrics.capInit)}</strong> con un interés mensual del <strong>1,5% (${fmtCOP(Math.round(metrics.capInit * metrics.rate))} iniciales por mes)</strong>. ` +
-          `Durante los <strong>${metrics.totalMonths} meses</strong> transcurridos (${metrics.rangeLabel}), aparecen pagados <strong>${paidDesc}</strong> por <strong>${fmtCOP(metrics.paidMonthsSum)}</strong>` +
-          (metrics.abonos.length > 0 ? `, más <strong>${fmtCOP(metrics.capitalAbonosTotal + metrics.interestAbonosTotal)}</strong> en abonos adicionales` : '') +
-          `, y quedan pendientes <strong>${metrics.pendingCount} meses</strong> con un saldo de intereses de <strong>${fmtCOP(metrics.pendingInterest)}</strong>.`;
+          `Durante los <strong>${metrics.totalMonths} meses</strong> transcurridos (${metrics.rangeLabel}), se han cubierto <strong>${paidDesc}</strong> (${fmtCOP(metrics.paidMonthsSum)}` +
+          (metrics.capitalAbonosTotal + metrics.interestAbonosTotal > 0 ? ` + ${fmtCOP(metrics.capitalAbonosTotal + metrics.interestAbonosTotal)} en abonos adicionales` : '') +
+          `), y quedan pendientes <strong>${metrics.pendingCount} meses</strong> con un saldo de intereses de <strong>${fmtCOP(metrics.pendingInterest)}</strong>.`;
 
         document.getElementById('active-mode-badges').innerHTML =
           `<span class="status-pill-inline pill-blue">📅 Período actualizado al día: ${metrics.rangeLabel} (${metrics.totalMonths} meses)</span>` +
@@ -1423,8 +1429,8 @@
           : `Entregado en agosto de 2019 · Tasa 1,5% mensual (${fmtCOP(Math.round(metrics.currentCapital * metrics.rate))}/mes)`;
 
         document.getElementById('kpi-paid').textContent = fmtCOP(metrics.totalPaidAll);
-        document.getElementById('kpi-paid-sub').textContent = metrics.abonos.length > 0
-          ? `${metrics.paidCount} meses (${fmtCOP(metrics.paidMonthsSum)}) + abonos (${fmtCOP(metrics.capitalAbonosTotal + metrics.interestAbonosTotal)})`
+        document.getElementById('kpi-paid-sub').textContent = (metrics.capitalAbonosTotal + metrics.interestAbonosTotal) > 0
+          ? `${metrics.paidCount} meses completos + abonos`
           : `${metrics.paidCount} de ${metrics.totalMonths} meses pagados`;
 
         document.getElementById('kpi-pending').textContent = fmtCOP(metrics.pendingInterest);
@@ -1590,6 +1596,8 @@
               pillsHtml += `<div class="m-pill empty" title="${MONTHS_ES[m - 1]} ${yr}: Sin registro">${MONTHS_SHORT[m - 1]}</div>`;
             } else if (r.paid) {
               pillsHtml += `<div class="m-pill paid" title="${MONTHS_ES[m - 1]} ${yr}: Pagado ${fmtCOP(r.paidAmount)}">✓ ${MONTHS_SHORT[m - 1]}</div>`;
+            } else if (r.partial) {
+              pillsHtml += `<div class="m-pill partial" title="${MONTHS_ES[m - 1]} ${yr}: Abono parcial ${fmtCOP(r.paidAmount)} de ${fmtCOP(r.interest)}">◐ ${MONTHS_SHORT[m - 1]}</div>`;
             } else {
               pillsHtml += `<div class="m-pill pending" title="${MONTHS_ES[m - 1]} ${yr}: Pendiente ${fmtCOP(r.interest)}">• ${MONTHS_SHORT[m - 1]}</div>`;
             }
@@ -1645,12 +1653,15 @@
           btn.addEventListener('click', () => openEditAbonoModal(Number(btn.dataset.idx)));
         });
         document.querySelectorAll('.del-abono-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const idx = Number(btn.dataset.idx);
             const removed = data.abonos.splice(idx, 1)[0];
-            if (removed && removed.comprobante) delete stagedImages[removed.comprobante];
+            if (removed) {
+              reverseInterestAbono(removed);
+              if (removed.comprobante) delete stagedImages[removed.comprobante];
+            }
             renderAll();
-            showToast('Abono eliminado. Pulsa "☁️ Guardar y Publicar" arriba para confirmar.');
+            await saveChangesNow('✅ Abono eliminado y guardado.');
           });
         });
       }
@@ -1685,12 +1696,13 @@
           .filter(r => (fYear === 'all' || String(r.year) === fYear))
           .filter(r => {
             if (fStatus === 'paid') return r.paid;
+            if (fStatus === 'partial') return r.partial;
             if (fStatus === 'pending') return !r.paid;
             return true;
           });
 
         const sumInt = filtered.reduce((acc, r) => acc + r.interest, 0);
-        const sumPaid = filtered.reduce((acc, r) => acc + (r.paid ? r.paidAmount : 0), 0);
+        const sumPaid = filtered.reduce((acc, r) => acc + r.paidAmount, 0);
 
         document.getElementById('filtered-summary').innerHTML =
           `Mostrando <strong>${filtered.length} meses</strong> · ` +
@@ -1712,7 +1724,7 @@
           }
           const g = groupMap[r.year];
           g.rows.push(r);
-          const pVal = r.paid ? r.paidAmount : 0;
+          const pVal = r.paidAmount;
           const uVal = Math.max(0, r.interest - pVal);
           g.paidSum += pVal;
           g.pendSum += uVal;
@@ -1742,15 +1754,22 @@
             let mobileHtml = '';
 
             g.rows.forEach(r => {
+              const statusClass = r.paid ? 'is-paid' : (r.partial ? 'is-partial' : 'is-pending');
+              const statusTextAdmin = r.paid
+                ? '✓ Pagado (clic para cambiar)'
+                : (r.partial ? `◐ Parcial: ${fmtCOP(r.paidAmount)} (clic para completar)` : '• Pendiente (clic para marcar)');
+              const statusBadgeText = r.paid ? '✓ Pagado' : (r.partial ? '◐ Parcial' : '• Pendiente');
+              const statusBadgeClass = r.paid ? 'badge-paid' : (r.partial ? 'badge-capital' : 'badge-pending');
+
               const statusHtml = ui.isAdmin
-                ? `<button type="button" class="toggle-pay-btn ${r.paid ? 'is-paid' : 'is-pending'}" data-key="${r.key}" data-int="${r.interest}">
-                    ${r.paid ? '✓ Pagado (clic para cambiar)' : '• Pendiente (clic para marcar)'}
+                ? `<button type="button" class="toggle-pay-btn ${statusClass}" data-key="${r.key}" data-int="${r.interest}">
+                    ${statusTextAdmin}
                    </button>`
-                : `<span class="badge ${r.paid ? 'badge-paid' : 'badge-pending'}">${r.paid ? '✓ Pagado' : '• Pendiente'}</span>`;
+                : `<span class="badge ${statusBadgeClass}">${statusBadgeText}</span>`;
 
               const paidInputHtml = ui.isAdmin
-                ? `<input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paid ? r.paidAmount : 0}" min="0" step="50000" style="width:140px; min-height:38px;" ${r.paid ? '' : 'disabled'} />`
-                : `<span class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</span>`;
+                ? `<input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paidAmount}" min="0" step="50000" style="width:140px; min-height:38px;" />`
+                : `<span class="tabular">${fmtCOP(r.paidAmount)}</span>`;
 
               let receiptCellHtml = '<span style="color:var(--text-dim);">—</span>';
               if (r.comprobante && ui.isAdmin) {
@@ -1774,18 +1793,18 @@
                 <td>${receiptCellHtml}</td>
               </tr>`;
 
-              mobileHtml += `<div class="mobile-row-card ${r.paid ? 'is-paid' : 'is-pending'}">
+              mobileHtml += `<div class="mobile-row-card ${statusClass}">
                 <div class="mobile-row-top">
                   <strong>#${r.idx + 1} · ${MONTHS_ES[r.month - 1]} ${r.year}</strong>
                   ${statusHtml}
                 </div>
                 <div class="mobile-row-meta">
                   <div>Interés: <strong class="tabular">${fmtCOP(r.interest)}</strong></div>
-                  <div>Pagado: <strong class="tabular">${r.paid ? fmtCOP(r.paidAmount) : '$0'}</strong></div>
+                  <div>Pagado: <strong class="tabular">${fmtCOP(r.paidAmount)}</strong></div>
                   <div>Capital: <span class="tabular">${fmtCOP(r.capital)}</span></div>
                   <div>${receiptCellHtml}</div>
                 </div>
-                ${ui.isAdmin && r.paid ? `<div><label style="font-size:0.85em;font-weight:700;color:var(--cyan);">Valor pagado:</label> <input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paidAmount}" min="0" step="50000" style="width:100%;margin-top:4px;" /></div>` : ''}
+                ${ui.isAdmin ? `<div><label style="font-size:0.85em;font-weight:700;color:var(--cyan);">Valor pagado:</label> <input type="number" class="form-input tabular paid-val-input" data-key="${r.key}" value="${r.paidAmount}" min="0" step="50000" style="width:100%;margin-top:4px;" /></div>` : ''}
               </div>`;
             });
 
@@ -1846,20 +1865,31 @@
 
         if (ui.isAdmin) {
           document.querySelectorAll('.toggle-pay-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const key = btn.dataset.key;
               const interestVal = Number(btn.dataset.int) || 1230000;
-              if (Object.prototype.hasOwnProperty.call(data.mesesPagados, key)) delete data.mesesPagados[key];
-              else data.mesesPagados[key] = interestVal;
+              const curVal = Number(data.mesesPagados[key]) || 0;
+              let msg = '';
+              if (curVal >= interestVal) {
+                delete data.mesesPagados[key];
+                msg = `Mes ${key} marcado como pendiente y guardado.`;
+              } else {
+                data.mesesPagados[key] = interestVal;
+                msg = `Mes ${key} marcado como pagado y guardado.`;
+              }
               renderAll();
+              await saveChangesNow(msg);
             });
           });
 
           document.querySelectorAll('.paid-val-input').forEach(inp => {
-            inp.addEventListener('change', () => {
+            inp.addEventListener('change', async () => {
               const key = inp.dataset.key;
-              data.mesesPagados[key] = Math.max(0, Number(inp.value) || 0);
+              const val = Math.max(0, Number(inp.value) || 0);
+              if (val > 0) data.mesesPagados[key] = val;
+              else delete data.mesesPagados[key];
               renderAll();
+              await saveChangesNow(`Valor del mes ${key} guardado.`);
             });
           });
 
@@ -1890,54 +1920,14 @@
         document.getElementById('btn-font-toggle').classList.toggle('active', ui.largeText);
         document.getElementById('btn-font-toggle').textContent = ui.largeText ? '🔍 Letra Normal' : '🔍 Letra Grande';
 
-        document.getElementById('admin-bar').style.display = ui.isAdmin ? 'flex' : 'none';
         document.getElementById('edit-panel').style.display = ui.isAdmin ? 'block' : 'none';
         const topLoginBtn = document.getElementById('btn-open-admin');
         if (ui.isAdmin) {
-          topLoginBtn.textContent = '🔓 Builes';
+          topLoginBtn.textContent = '🚪 Cerrar sesión (Builes)';
           topLoginBtn.classList.add('active');
         } else {
           topLoginBtn.textContent = '🔐 Iniciar sesión';
           topLoginBtn.classList.remove('active');
-        }
-        if (ui.isAdmin) {
-          const stagedKeys = Object.keys(stagedImages);
-          const hasUnsaved = stagedKeys.length > 0 || JSON.stringify(data) !== JSON.stringify(baseData);
-          document.getElementById('btn-open-gh-connect').style.display = CLOUD_API_URL ? 'none' : 'inline-flex';
-          if (CLOUD_API_URL) {
-            document.getElementById('admin-mode-label').textContent = '🔓 Sesión: Builes (conectado a Cloudflare KV)';
-          } else if (ui.localBridgeEnabled) {
-            document.getElementById('admin-mode-label').textContent = ui.localBridgeHasToken
-              ? '🔓 Sesión: Builes (conectado vía .env)'
-              : '🔓 Sesión: Builes (pega tu token en .env)';
-          } else {
-            document.getElementById('admin-mode-label').textContent = ui.ghToken
-              ? '🔓 Sesión: Builes (conectado a GitHub)'
-              : '🔓 Sesión: Builes (modo descarga local)';
-          }
-          const pendingEl = document.getElementById('admin-pending-count');
-          if (hasUnsaved) {
-            pendingEl.innerHTML = `<span style="color:var(--lime);font-weight:700;">⚠️ Tienes cambios sin publicar: pulsa "☁️ Guardar y Publicar" para guardarlos en la nube.</span>`;
-          } else {
-            pendingEl.textContent = 'Puedes marcar meses, editar/quitar abonos y subir fotos desde cámara o galería.';
-          }
-
-          const stagedBox = document.getElementById('staged-receipts-box');
-          if (stagedKeys.length > 0) {
-            let sHtml = `<div style="font-size:0.86em;font-weight:700;color:var(--lime);margin-bottom:6px;">Comprobantes nuevos listos (carpeta comprobantes/):</div><div style="display:flex;flex-wrap:wrap;gap:8px;">`;
-            stagedKeys.forEach(p => {
-              const imgObj = stagedImages[p];
-              sHtml += `<div class="receipt-preview-chip">
-                <img src="${imgObj.dataUrl}" alt="${imgObj.filename}" />
-                <span>${imgObj.filename}</span>
-                <a class="btn btn-outline btn-sm" href="${imgObj.dataUrl}" download="${imgObj.filename}" style="min-height:28px;padding:2px 8px;">⬇️</a>
-              </div>`;
-            });
-            sHtml += `</div>`;
-            stagedBox.innerHTML = sHtml;
-          } else {
-            stagedBox.innerHTML = '';
-          }
         }
 
         const metrics = buildRowsAndMetrics();
@@ -2008,23 +1998,72 @@
         } catch {}
       }
 
-      async function publishAllToGitHub() {
-        if (ui.publishing) return;
+      // Auto-allocate an interest abono across pending/partial months in chronological order
+      function allocateInterestAbono(entry) {
+        if (!entry || entry.tipo === 'capital' || !(Number(entry.valor) > 0)) return;
+        const metrics = buildRowsAndMetrics();
+        let remaining = Number(entry.valor) || 0;
+        const asignacion = {};
+        if (!data.mesesPagados) data.mesesPagados = {};
+        if (!data.comprobantes) data.comprobantes = {};
 
-        // If running via local .env server (server.ps1) or Cloudflare KV Worker
+        for (const row of metrics.rows) {
+          if (remaining <= 0) break;
+          const curPaid = Math.max(0, Number(data.mesesPagados[row.key]) || 0);
+          const needed = Math.max(0, row.interest - curPaid);
+          if (needed <= 0) continue;
+
+          const alloc = Math.min(needed, remaining);
+          data.mesesPagados[row.key] = curPaid + alloc;
+          asignacion[row.key] = (asignacion[row.key] || 0) + alloc;
+          remaining -= alloc;
+
+          if (entry.comprobante) {
+            data.comprobantes[row.key] = entry.comprobante;
+          }
+        }
+
+        entry.asignacion = asignacion;
+        if (remaining > 0) entry.sobrante = remaining;
+        else delete entry.sobrante;
+      }
+
+      // Reverse a previously allocated interest abono before editing or deleting it
+      function reverseInterestAbono(entry) {
+        if (!entry || !entry.asignacion) return;
+        for (const key of Object.keys(entry.asignacion)) {
+          const alloc = Number(entry.asignacion[key]) || 0;
+          if (alloc > 0 && Object.prototype.hasOwnProperty.call(data.mesesPagados, key)) {
+            const nextVal = Math.max(0, (Number(data.mesesPagados[key]) || 0) - alloc);
+            if (nextVal > 0) data.mesesPagados[key] = nextVal;
+            else delete data.mesesPagados[key];
+          }
+          if (entry.comprobante && data.comprobantes && data.comprobantes[key] === entry.comprobante) {
+            delete data.comprobantes[key];
+          }
+        }
+        delete entry.asignacion;
+        delete entry.sobrante;
+      }
+
+      async function saveChangesNow(successMsg) {
+        if (ui.publishing) {
+          showToast('⏳ Ya se está guardando un cambio, espera un segundo...');
+          return false;
+        }
+
         const remoteEndpoint = ui.localBridgeEnabled
           ? './api/publish'
           : (CLOUD_API_URL ? `${CLOUD_API_URL.replace(/\/$/, '')}/publish` : '');
         if (remoteEndpoint) {
           if (!ui.adminCreds) {
-            showToast('Confirma tu usuario y contraseña de Builes para publicar.');
+            pendingSaveCallback = () => saveChangesNow(successMsg);
+            showToast('Confirma tu contraseña de Builes para guardar.');
             openAdminLoginModal();
-            return;
+            return false;
           }
-          const btn = document.getElementById('btn-publish-github');
           ui.publishing = true;
-          btn.disabled = true;
-          btn.textContent = '⏳ Guardando...';
+          showToast('⏳ Guardando en la nube...');
           try {
             const images = Object.keys(stagedImages).map(p => ({
               path: p,
@@ -2046,52 +2085,43 @@
             stagedImages = {};
             baseData = JSON.parse(JSON.stringify(data));
             renderAll();
-            showToast(CLOUD_API_URL
-              ? '✅ ¡Guardado en Cloudflare! Ya es visible al instante para Miguel.'
-              : '✅ ¡Guardado en local y publicado en GitHub usando .env!');
+            showToast(successMsg || '✅ ¡Guardado en Cloudflare KV!');
+            return true;
           } catch (err) {
-            showToast('Error: ' + err.message);
+            showToast('Error al guardar: ' + err.message);
+            return false;
           } finally {
             ui.publishing = false;
-            btn.disabled = false;
-            btn.textContent = '☁️ Guardar y Publicar';
           }
-          return;
         }
 
         if (!ui.ghToken) {
+          pendingSaveCallback = () => saveChangesNow(successMsg);
           document.getElementById('input-gh-token').value = '';
           document.getElementById('modal-gh-connect').classList.add('open');
-          showToast('Conecta tu Token de GitHub una sola vez o usa "Descargar pagos.json".');
-          return;
+          showToast('Conecta tu Token de GitHub para guardar.');
+          return false;
         }
-        const btn = document.getElementById('btn-publish-github');
         ui.publishing = true;
-        btn.disabled = true;
-        btn.textContent = '⏳ Publicando...';
-
+        showToast('⏳ Guardando en GitHub...');
         try {
           const paths = Object.keys(stagedImages);
           for (let i = 0; i < paths.length; i++) {
             const p = paths[i];
-            showToast(`Subiendo comprobante ${i + 1} de ${paths.length} (${stagedImages[p].filename})...`);
             await putGitHubFile(p, stagedImages[p].base64, `Subir comprobante ${stagedImages[p].filename}`, ui.ghToken);
           }
-
-          showToast('Actualizando pagos.json en GitHub...');
           const jsonStr = JSON.stringify(data, null, 2) + '\n';
           await putGitHubFile('pagos.json', toBase64UTF8(jsonStr), 'Actualizar pagos y comprobantes', ui.ghToken);
-
           stagedImages = {};
           baseData = JSON.parse(JSON.stringify(data));
           renderAll();
-          showToast('✅ ¡Publicado en GitHub! Se actualizará en línea en ~30 segundos.');
+          showToast(successMsg || '✅ ¡Guardado en GitHub!');
+          return true;
         } catch (err) {
-          showToast('Error: ' + err.message);
+          showToast('Error al guardar: ' + err.message);
+          return false;
         } finally {
           ui.publishing = false;
-          btn.disabled = false;
-          btn.textContent = '☁️ Guardar y Publicar';
         }
       }
 
@@ -2160,26 +2190,30 @@
       document.getElementById('input-month-camera').addEventListener('change', (e) => handleMonthFileSelected(e.target.files[0]));
       document.getElementById('input-month-gallery').addEventListener('change', (e) => handleMonthFileSelected(e.target.files[0]));
 
-      document.getElementById('btn-confirm-month-upload').addEventListener('click', () => {
+      document.getElementById('btn-confirm-month-upload').addEventListener('click', async () => {
         if (!tempMonthUpload || !tempMonthUpload.base64) return;
-        stagedImages[tempMonthUpload.path] = {
-          filename: tempMonthUpload.filename,
-          dataUrl: tempMonthUpload.dataUrl,
-          base64: tempMonthUpload.base64
+        const savedInfo = { ...tempMonthUpload };
+        stagedImages[savedInfo.path] = {
+          filename: savedInfo.filename,
+          dataUrl: savedInfo.dataUrl,
+          base64: savedInfo.base64
         };
         if (!data.comprobantes) data.comprobantes = {};
-        data.comprobantes[tempMonthUpload.key] = tempMonthUpload.path;
+        data.comprobantes[savedInfo.key] = savedInfo.path;
 
-        // Also mark the month as paid if it wasn't paid yet
-        if (!Object.prototype.hasOwnProperty.call(data.mesesPagados, tempMonthUpload.key)) {
-          const metrics = buildRowsAndMetrics();
-          const row = metrics.rows.find(r => r.key === tempMonthUpload.key);
-          data.mesesPagados[tempMonthUpload.key] = row ? row.interest : 1230000;
+        // Also mark the month as paid if it wasn't fully paid yet
+        const metrics = buildRowsAndMetrics();
+        const row = metrics.rows.find(r => r.key === savedInfo.key);
+        const curPaid = Number(data.mesesPagados[savedInfo.key]) || 0;
+        const targetInt = row ? row.interest : 1230000;
+        if (curPaid < targetInt) {
+          data.mesesPagados[savedInfo.key] = targetInt;
         }
 
         document.getElementById('modal-upload').classList.remove('open');
+        tempMonthUpload = null;
         renderAll();
-        showToast(`Comprobante ${tempMonthUpload.filename} adjuntado. Pulsa "Guardar y Publicar" arriba.`);
+        await saveChangesNow(`✅ Comprobante ${savedInfo.filename} y pago guardados.`);
       });
 
       // Abono Camera / Gallery
@@ -2211,7 +2245,7 @@
       document.getElementById('input-abono-camera').addEventListener('change', (e) => handleAbonoFileSelected(e.target.files[0]));
       document.getElementById('input-abono-gallery').addEventListener('change', (e) => handleAbonoFileSelected(e.target.files[0]));
 
-      document.getElementById('btn-add-abono').addEventListener('click', () => {
+      document.getElementById('btn-add-abono').addEventListener('click', async () => {
         const fecha = document.getElementById('abono-fecha').value || todayISO;
         const valor = Number(document.getElementById('abono-valor').value) || 0;
         const tipo = document.getElementById('abono-tipo').value;
@@ -2231,6 +2265,9 @@
           };
           entry.comprobante = path;
         }
+        if (entry.tipo === 'intereses') {
+          allocateInterestAbono(entry);
+        }
         if (!Array.isArray(data.abonos)) data.abonos = [];
         data.abonos.push(entry);
         data.abonos.sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -2240,7 +2277,11 @@
         document.getElementById('abono-receipt-preview').innerHTML = '';
         tempAbonoReceipt = null;
         renderAll();
-        showToast('Abono agregado. Pulsa "☁️ Guardar y Publicar" arriba.');
+        const coveredCount = entry.asignacion ? Object.keys(entry.asignacion).length : 0;
+        const msg = entry.tipo === 'intereses' && coveredCount > 0
+          ? `✅ Abono guardado y aplicado a ${coveredCount} ${coveredCount === 1 ? 'mes' : 'meses'}.`
+          : '✅ Abono guardado.';
+        await saveChangesNow(msg);
       });
 
       // Edit Abono Modal handlers
@@ -2275,7 +2316,7 @@
       document.getElementById('input-edit-abono-camera').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
       document.getElementById('input-edit-abono-gallery').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
 
-      document.getElementById('btn-save-edit-abono').addEventListener('click', () => {
+      document.getElementById('btn-save-edit-abono').addEventListener('click', async () => {
         if (editingAbonoIdx === null || !data.abonos[editingAbonoIdx]) return;
         const fecha = document.getElementById('edit-abono-fecha').value || todayISO;
         const valor = Number(document.getElementById('edit-abono-valor').value) || 0;
@@ -2285,7 +2326,10 @@
           showToast('El valor del abono debe ser mayor a $0.');
           return;
         }
-        const entry = { ...data.abonos[editingAbonoIdx], fecha, valor, tipo, nota };
+        const oldEntry = data.abonos[editingAbonoIdx];
+        reverseInterestAbono(oldEntry);
+
+        const entry = { ...oldEntry, fecha, valor, tipo, nota };
         if (tempEditAbonoReceipt) {
           stagedImages[tempEditAbonoReceipt.path] = {
             filename: tempEditAbonoReceipt.filename,
@@ -2294,13 +2338,16 @@
           };
           entry.comprobante = tempEditAbonoReceipt.path;
         }
+        if (entry.tipo === 'intereses') {
+          allocateInterestAbono(entry);
+        }
         data.abonos[editingAbonoIdx] = entry;
         data.abonos.sort((a, b) => a.fecha.localeCompare(b.fecha));
         document.getElementById('modal-edit-abono').classList.remove('open');
         editingAbonoIdx = null;
         tempEditAbonoReceipt = null;
         renderAll();
-        showToast('Abono actualizado. Pulsa "☁️ Guardar y Publicar" arriba.');
+        await saveChangesNow('✅ Abono actualizado y guardado.');
       });
 
       // Admin Login / Logout / GitHub Connection
@@ -2313,13 +2360,22 @@
 
       document.getElementById('btn-open-admin').addEventListener('click', () => {
         if (ui.isAdmin) {
-          document.querySelector('[data-tab="detalle"]').click();
+          ui.isAdmin = false;
+          ui.adminCreds = null;
+          pendingSaveCallback = null;
+          try {
+            localStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem(CREDS_SESSION_KEY);
+          } catch {}
+          renderAll();
+          showToast('Sesión cerrada (vista solo lectura).');
         } else {
           openAdminLoginModal();
         }
       });
 
       document.getElementById('btn-close-admin-login').addEventListener('click', () => {
+        pendingSaveCallback = null;
         document.getElementById('modal-admin-login').classList.remove('open');
       });
 
@@ -2337,13 +2393,20 @@
         }
         ui.isAdmin = true;
         ui.adminCreds = { user, pass };
+        try { sessionStorage.setItem(CREDS_SESSION_KEY, JSON.stringify(ui.adminCreds)); } catch {}
         if (document.getElementById('chk-remember-admin').checked) {
           try { localStorage.setItem(ADMIN_SESSION_KEY, ADMIN_HASH); } catch {}
         }
         try { ui.ghToken = localStorage.getItem(TOKEN_KEY) || ''; } catch {}
         document.getElementById('modal-admin-login').classList.remove('open');
         renderAll();
-        showToast('✅ Bienvenido, Builes.');
+        if (pendingSaveCallback) {
+          const cb = pendingSaveCallback;
+          pendingSaveCallback = null;
+          await cb();
+        } else {
+          showToast('✅ Bienvenido, Builes.');
+        }
       }
 
       document.getElementById('btn-admin-login').addEventListener('click', handleAdminLogin);
@@ -2354,11 +2417,8 @@
         if (e.key === 'Enter') handleAdminLogin();
       });
 
-      document.getElementById('btn-open-gh-connect').addEventListener('click', () => {
-        document.getElementById('input-gh-token').value = ui.ghToken || '';
-        document.getElementById('modal-gh-connect').classList.add('open');
-      });
       document.getElementById('btn-close-gh-connect').addEventListener('click', () => {
+        pendingSaveCallback = null;
         document.getElementById('modal-gh-connect').classList.remove('open');
       });
 
@@ -2381,7 +2441,13 @@
           try { localStorage.setItem(TOKEN_KEY, token); } catch {}
           document.getElementById('modal-gh-connect').classList.remove('open');
           renderAll();
-          showToast('✅ GitHub conectado en este dispositivo.');
+          if (pendingSaveCallback) {
+            const cb = pendingSaveCallback;
+            pendingSaveCallback = null;
+            await cb();
+          } else {
+            showToast('✅ GitHub conectado en este dispositivo.');
+          }
         } catch {
           showToast('No se pudo conectar con GitHub para verificar el token.');
         } finally {
@@ -2399,38 +2465,6 @@
         showToast('Conexión con GitHub removida de este dispositivo.');
       });
 
-      document.getElementById('btn-logout-admin').addEventListener('click', () => {
-        ui.isAdmin = false;
-        ui.adminCreds = null;
-        try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
-        renderAll();
-        showToast('Sesión cerrada (vista solo lectura).');
-      });
-
-      document.getElementById('btn-publish-github').addEventListener('click', publishAllToGitHub);
-
-      document.getElementById('btn-download-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'pagos.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('pagos.json descargado.');
-      });
-
-      document.getElementById('btn-reset-default').addEventListener('click', () => {
-        data = JSON.parse(JSON.stringify(baseData));
-        stagedImages = {};
-        tempAbonoReceipt = null;
-        document.getElementById('abono-receipt-preview').innerHTML = '';
-        renderAll();
-        showToast('Cambios descartados.');
-      });
-
       // Init
       (async function init() {
         loadPrefs();
@@ -2445,6 +2479,13 @@
           if (savedSession === ADMIN_HASH) {
             ui.isAdmin = true;
             ui.ghToken = localStorage.getItem(TOKEN_KEY) || '';
+            const rawCreds = sessionStorage.getItem(CREDS_SESSION_KEY);
+            if (rawCreds) {
+              const parsedCreds = JSON.parse(rawCreds);
+              if (parsedCreds && parsedCreds.user && parsedCreds.pass) {
+                ui.adminCreds = parsedCreds;
+              }
+            }
           }
         } catch {}
 
