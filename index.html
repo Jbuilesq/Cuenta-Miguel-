@@ -614,46 +614,6 @@
       color: var(--text-muted);
     }
 
-    /* Simulator */
-    .sim-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
-    .sim-control { margin-bottom: 16px; }
-    .sim-control label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; color: var(--text); }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .chip-btn {
-      min-height: 40px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-bright);
-      background: var(--surface-soft);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: calc(0.86rem * var(--font-scale));
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip-btn.active { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
-
-    .sim-result-box {
-      background: linear-gradient(145deg, #0f172a 0%, #111c2d 100%);
-      border: 1px solid var(--cyan-border);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .sim-result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-    .sim-result-row:last-of-type { border-bottom: none; }
-    .sim-big { font-size: calc(1.75rem * var(--font-scale)); font-weight: 800; color: var(--lime); }
-
     /* Toast */
     .toast {
       position: fixed;
@@ -719,7 +679,6 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="resumen">1. Resumen Claro</button>
       <button type="button" class="tab-btn" data-tab="detalle">2. Detalle Mes a Mes</button>
-      <button type="button" class="tab-btn" data-tab="acuerdos">3. Simulador de Acuerdo</button>
     </div>
   </nav>
 
@@ -916,93 +875,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: SIMULADOR DE ACUERDO -->
-    <section id="tab-acuerdos" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Simulador de Acuerdo y Plan de Pagos</h3>
-            <p class="card-subtitle">Herramienta práctica para revisar juntos cómo llegar a un arreglo cómodo y realista</p>
-          </div>
-        </div>
-
-        <div class="sim-grid">
-          <div>
-            <div class="sim-control">
-              <label for="sim-discount">
-                <span>Descuento sobre intereses pendientes:</span>
-                <span class="tabular" id="sim-discount-label" style="color: var(--cyan);">0%</span>
-              </label>
-              <input type="range" id="sim-discount" min="0" max="100" step="5" value="0" style="width: 100%; accent-color: var(--cyan);" />
-              <div class="chip-row" id="discount-chips">
-                <button type="button" class="chip-btn active" data-val="0">0% (Sin desc.)</button>
-                <button type="button" class="chip-btn" data-val="25">25%</button>
-                <button type="button" class="chip-btn" data-val="50">50%</button>
-                <button type="button" class="chip-btn" data-val="75">75%</button>
-                <button type="button" class="chip-btn" data-val="100">100% (Solo capital)</button>
-              </div>
-            </div>
-
-            <div class="sim-control">
-              <label for="sim-abono">
-                <span>Abono inicial hoy (en pesos):</span>
-                <span class="tabular" id="sim-abono-label" style="color: var(--lime);">$0</span>
-              </label>
-              <input type="number" id="sim-abono" class="form-input" min="0" step="1000000" value="0" style="width: 100%;" />
-              <div class="chip-row" id="abono-chips">
-                <button type="button" class="chip-btn active" data-val="0">$0</button>
-                <button type="button" class="chip-btn" data-val="10000000">$10M</button>
-                <button type="button" class="chip-btn" data-val="20000000">$20M</button>
-                <button type="button" class="chip-btn" data-val="40000000">$40M</button>
-              </div>
-            </div>
-
-            <div class="sim-control" style="margin-bottom: 0;">
-              <label for="sim-months">
-                <span>Plazo para pagar el saldo restante:</span>
-                <span class="tabular" id="sim-months-label">24 meses</span>
-              </label>
-              <div class="chip-row" id="months-chips">
-                <button type="button" class="chip-btn" data-val="1">Pago único</button>
-                <button type="button" class="chip-btn" data-val="12">12 meses</button>
-                <button type="button" class="chip-btn active" data-val="24">24 meses</button>
-                <button type="button" class="chip-btn" data-val="36">36 meses</button>
-                <button type="button" class="chip-btn" data-val="48">48 meses</button>
-                <button type="button" class="chip-btn" data-val="60">60 meses</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="sim-result-box">
-            <div style="font-size: calc(0.95rem * var(--font-scale)); color: var(--cyan); font-weight: 700;">Resultado del acuerdo simulado</div>
-            <div class="sim-result-row">
-              <span>Capital actual:</span>
-              <strong class="tabular" id="res-capital">$82.000.000</strong>
-            </div>
-            <div class="sim-result-row">
-              <span>Intereses pendientes (tras descuento):</span>
-              <strong class="tabular" id="res-interest">$99.630.000</strong>
-            </div>
-            <div class="sim-result-row">
-              <span>Menos abono inicial hoy:</span>
-              <strong class="tabular" id="res-abono">-$0</strong>
-            </div>
-            <div class="sim-result-row" style="margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border-bright);">
-              <span style="font-weight: 700;">Saldo neto a financiar:</span>
-              <strong class="tabular" style="font-size: calc(1.3rem * var(--font-scale));" id="res-net">$181.630.000</strong>
-            </div>
-            <div style="margin-top: 16px; padding: 14px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; text-align: center;">
-              <div style="font-size: calc(0.9rem * var(--font-scale)); color: var(--text-muted);" id="res-quota-caption">Cuota mensual fija en 24 meses (sin nuevos intereses)</div>
-              <div class="sim-big tabular" id="res-quota">$7.567.917</div>
-            </div>
-            <button type="button" class="btn btn-success" id="btn-copy-agreement" style="width: 100%; margin-top: 14px;">
-              📋 Copiar propuesta de acuerdo
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <div class="footnote">
       Actualizado automáticamente al mes actual · Todos los valores en pesos colombianos (COP).
     </div>
@@ -1043,10 +915,7 @@
 
       let ui = {
         editMode: false,
-        largeText: false,
-        simDiscount: 0,
-        simAbono: 0,
-        simMonths: 24
+        largeText: false
       };
 
       function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1535,28 +1404,6 @@
         });
       }
 
-      function renderSim(metrics) {
-        const discountPct = ui.simDiscount;
-        const discountedInterest = Math.round(metrics.pendingInterest * (1 - discountPct / 100));
-        const grossAgreed = metrics.currentCapital + discountedInterest;
-        const abono = Math.max(0, Math.min(ui.simAbono, grossAgreed));
-        const netToPay = Math.max(0, grossAgreed - abono);
-        const quota = ui.simMonths > 0 ? Math.round(netToPay / ui.simMonths) : netToPay;
-
-        document.getElementById('sim-discount-label').textContent = `${discountPct}%`;
-        document.getElementById('sim-abono-label').textContent = fmtCOP(ui.simAbono);
-        document.getElementById('sim-months-label').textContent = ui.simMonths === 1 ? 'Pago único' : `${ui.simMonths} meses`;
-
-        document.getElementById('res-capital').textContent = fmtCOP(metrics.currentCapital);
-        document.getElementById('res-interest').textContent = fmtCOP(discountedInterest);
-        document.getElementById('res-abono').textContent = '-' + fmtCOP(abono);
-        document.getElementById('res-net').textContent = fmtCOP(netToPay);
-        document.getElementById('res-quota-caption').textContent = ui.simMonths === 1
-          ? 'Pago total en una sola entrega'
-          : `Cuota mensual fija en ${ui.simMonths} meses (sin nuevos intereses)`;
-        document.getElementById('res-quota').textContent = fmtCOP(quota);
-      }
-
       function renderAll() {
         document.body.classList.toggle('large-text', ui.largeText);
         document.getElementById('btn-font-toggle').classList.toggle('active', ui.largeText);
@@ -1571,7 +1418,6 @@
         renderSummary(metrics);
         renderEditAbonosList(metrics);
         renderDetailTable(metrics);
-        renderSim(metrics);
       }
 
       // Tabs
@@ -1655,71 +1501,6 @@
         data = JSON.parse(JSON.stringify(baseData));
         renderAll();
         showToast('Cambios locales descartados; restaurado según pagos.json.');
-      });
-
-      // Simulator
-      const simDiscountEl = document.getElementById('sim-discount');
-      const simAbonoEl = document.getElementById('sim-abono');
-
-      simDiscountEl.addEventListener('input', () => {
-        ui.simDiscount = Number(simDiscountEl.value);
-        document.querySelectorAll('#discount-chips .chip-btn').forEach(b => {
-          b.classList.toggle('active', Number(b.dataset.val) === ui.simDiscount);
-        });
-        renderSim(buildRowsAndMetrics());
-      });
-
-      document.querySelectorAll('#discount-chips .chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          ui.simDiscount = Number(btn.dataset.val);
-          simDiscountEl.value = ui.simDiscount;
-          document.querySelectorAll('#discount-chips .chip-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderSim(buildRowsAndMetrics());
-        });
-      });
-
-      simAbonoEl.addEventListener('input', () => {
-        ui.simAbono = Math.max(0, Number(simAbonoEl.value) || 0);
-        document.querySelectorAll('#abono-chips .chip-btn').forEach(b => {
-          b.classList.toggle('active', Number(b.dataset.val) === ui.simAbono);
-        });
-        renderSim(buildRowsAndMetrics());
-      });
-
-      document.querySelectorAll('#abono-chips .chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          ui.simAbono = Number(btn.dataset.val);
-          simAbonoEl.value = ui.simAbono;
-          document.querySelectorAll('#abono-chips .chip-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderSim(buildRowsAndMetrics());
-        });
-      });
-
-      document.querySelectorAll('#months-chips .chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          ui.simMonths = Number(btn.dataset.val);
-          document.querySelectorAll('#months-chips .chip-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderSim(buildRowsAndMetrics());
-        });
-      });
-
-      document.getElementById('btn-copy-agreement').addEventListener('click', async () => {
-        const net = document.getElementById('res-net').textContent;
-        const quota = document.getElementById('res-quota').textContent;
-        const cap = document.getElementById('res-capital').textContent;
-        const intr = document.getElementById('res-interest').textContent;
-        const text =
-          `Propuesta de acuerdo — Préstamo Miguel:\n` +
-          `• Capital: ${cap}\n` +
-          `• Intereses acordados (descuento ${ui.simDiscount}%): ${intr}\n` +
-          `• Abono inicial: ${fmtCOP(ui.simAbono)}\n` +
-          `• Saldo neto a pagar: ${net}\n` +
-          `• Plan: ${ui.simMonths === 1 ? 'Pago único de ' + quota : ui.simMonths + ' cuotas mensuales de ' + quota}`;
-        const ok = await copyText(text);
-        showToast(ok ? 'Propuesta de acuerdo copiada.' : 'No se pudo copiar automáticamente.');
       });
 
       (async function init() {
