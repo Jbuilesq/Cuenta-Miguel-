@@ -1044,6 +1044,45 @@
     </div>
   </div>
 
+  <!-- MODAL: EDITAR ABONO (ADMIN) -->
+  <div class="modal-backdrop" id="modal-edit-abono" role="dialog" aria-modal="true" aria-labelledby="edit-abono-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="edit-abono-title" style="color: var(--cyan);">✏️ Editar Abono</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-edit-abono">✕ Cerrar</button>
+      </div>
+      <div class="field-col" style="margin-bottom: 10px;">
+        <label for="edit-abono-fecha">Fecha del abono</label>
+        <input type="date" id="edit-abono-fecha" class="form-input" />
+      </div>
+      <div class="field-col" style="margin-bottom: 10px;">
+        <label for="edit-abono-valor">Valor (COP)</label>
+        <input type="number" id="edit-abono-valor" class="form-input tabular" min="1" step="1000" />
+      </div>
+      <div class="field-col" style="margin-bottom: 10px;">
+        <label for="edit-abono-tipo">Aplicar a</label>
+        <select id="edit-abono-tipo" class="form-select">
+          <option value="intereses">Intereses pendientes</option>
+          <option value="capital">Abono a capital</option>
+        </select>
+      </div>
+      <div class="field-col" style="margin-bottom: 12px;">
+        <label for="edit-abono-nota">Nota / Referencia</label>
+        <input type="text" id="edit-abono-nota" class="form-input" placeholder="Ej: Transferencia Bancolombia" />
+      </div>
+      <div class="receipt-picker-row" style="margin-bottom: 14px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-camera">📷 Cambiar foto</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-gallery">🖼️ Galería</button>
+        <input type="file" id="input-edit-abono-camera" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="input-edit-abono-gallery" accept="image/*" style="display:none;" />
+        <span id="edit-abono-receipt-preview"></span>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="btn btn-success" id="btn-save-edit-abono" style="width: 100%;">✅ Guardar cambios del abono</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1081,6 +1120,8 @@
       let stagedImages = {};
       let tempAbonoReceipt = null;
       let tempMonthUpload = null; // { key, year, month, path, filename, dataUrl, base64 }
+      let editingAbonoIdx = null;
+      let tempEditAbonoReceipt = null;
 
       let ui = {
         isAdmin: false,
@@ -1391,25 +1432,47 @@
         document.getElementById('kpi-total').textContent = fmtCOP(metrics.grandTotal);
         document.getElementById('kpi-total-sub').textContent = `Capital (${fmtCOP(metrics.currentCapital)}) + Intereses pendientes (${fmtCOP(metrics.pendingInterest)})`;
 
-        // Abonos card
+        // Abonos card (visible in both desktop table and mobile cards)
         const abonoCard = document.getElementById('abonos-summary-card');
         if (metrics.abonos.length > 0) {
           abonoCard.style.display = 'block';
-          let html = `<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Nota</th><th>Comprobante</th></tr></thead><tbody>`;
-          metrics.abonos.forEach(a => {
+          let html = `<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Nota</th><th>Comprobante</th>${ui.isAdmin ? '<th>Acciones</th>' : ''}</tr></thead><tbody>`;
+          let mHtml = `<div class="mobile-list">`;
+          metrics.abonos.forEach((a, i) => {
             const isCap = a.tipo === 'capital';
+            const typeBadge = `<span class="badge ${isCap ? 'badge-capital' : 'badge-paid'}">${isCap ? 'Abono a capital' : 'Abono a intereses'}</span>`;
             const recBtn = a.comprobante
               ? `<button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${a.comprobante}" data-title="Comprobante Abono (${a.fecha})">📎 Ver recibo</button>`
               : '<span style="color:var(--text-dim);">—</span>';
+            const actionBtns = ui.isAdmin
+              ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}">✏️ Editar</button>
+                  <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}">🗑️ Quitar</button>
+                </div>`
+              : '';
             html += `<tr>
               <td class="tabular">${a.fecha}</td>
-              <td><span class="badge ${isCap ? 'badge-capital' : 'badge-paid'}">${isCap ? 'Abono a capital' : 'Abono a intereses'}</span></td>
+              <td>${typeBadge}</td>
               <td class="tabular"><strong>${fmtCOP(a.valor)}</strong></td>
               <td>${a.nota || '—'}</td>
               <td>${recBtn}</td>
+              ${ui.isAdmin ? `<td>${actionBtns}</td>` : ''}
             </tr>`;
+
+            mHtml += `<div class="mobile-row-card is-paid">
+              <div class="mobile-row-top">
+                <strong class="tabular">${a.fecha}</strong>
+                ${typeBadge}
+              </div>
+              <div class="mobile-row-meta">
+                <div>Valor: <strong class="tabular" style="color:var(--lime);">${fmtCOP(a.valor)}</strong></div>
+                <div>Nota: <span>${a.nota || '—'}</span></div>
+                <div>${recBtn}</div>
+                <div>${actionBtns}</div>
+              </div>
+            </div>`;
           });
-          html += `</tbody></table></div>`;
+          html += `</tbody></table></div>${mHtml}</div>`;
           document.getElementById('abonos-summary-list').innerHTML = html;
         } else {
           abonoCard.style.display = 'none';
@@ -1558,6 +1621,40 @@
         sel.value = years.map(String).includes(current) ? current : 'all';
       }
 
+      function openEditAbonoModal(idx) {
+        const a = data.abonos[idx];
+        if (!a) return;
+        editingAbonoIdx = idx;
+        tempEditAbonoReceipt = null;
+        document.getElementById('edit-abono-fecha').value = a.fecha || todayISO;
+        document.getElementById('edit-abono-valor').value = a.valor || 0;
+        document.getElementById('edit-abono-tipo').value = a.tipo || 'intereses';
+        document.getElementById('edit-abono-nota').value = a.nota || '';
+        const prev = document.getElementById('edit-abono-receipt-preview');
+        if (a.comprobante) {
+          const src = getReceiptSrc(a.comprobante);
+          prev.innerHTML = `<span class="receipt-preview-chip"><img src="${src}" alt="Recibo" /> <span>${a.comprobante.split('/').pop()}</span></span>`;
+        } else {
+          prev.innerHTML = '';
+        }
+        document.getElementById('modal-edit-abono').classList.add('open');
+      }
+
+      function attachAbonoActionListeners() {
+        document.querySelectorAll('.edit-abono-btn').forEach(btn => {
+          btn.addEventListener('click', () => openEditAbonoModal(Number(btn.dataset.idx)));
+        });
+        document.querySelectorAll('.del-abono-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const removed = data.abonos.splice(idx, 1)[0];
+            if (removed && removed.comprobante) delete stagedImages[removed.comprobante];
+            renderAll();
+            showToast('Abono eliminado. Pulsa "☁️ Guardar y Publicar" arriba para confirmar.');
+          });
+        });
+      }
+
       function renderEditAbonosList(metrics) {
         const box = document.getElementById('edit-abonos-list');
         if (!metrics.abonos.length) {
@@ -1568,21 +1665,14 @@
         metrics.abonos.forEach((a, i) => {
           html += `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:var(--surface-soft); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
             <span><strong>${a.fecha}</strong> · ${a.tipo === 'capital' ? 'A capital' : 'A intereses'} · <strong class="tabular">${fmtCOP(a.valor)}</strong> ${a.nota ? '(' + a.nota + ')' : ''} ${a.comprobante ? '· 📎 ' + a.comprobante.split('/').pop() : ''}</span>
-            <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}">🗑️ Quitar</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}">✏️ Editar</button>
+              <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}">🗑️ Quitar</button>
+            </div>
           </div>`;
         });
         html += `</div>`;
         box.innerHTML = html;
-
-        document.querySelectorAll('.del-abono-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.idx);
-            const removed = data.abonos.splice(idx, 1)[0];
-            if (removed && removed.comprobante) delete stagedImages[removed.comprobante];
-            renderAll();
-            showToast('Abono quitado. Pulsa "Guardar y Publicar" para confirmar.');
-          });
-        });
       }
 
       function renderDetailTable(metrics) {
@@ -1812,6 +1902,7 @@
         }
         if (ui.isAdmin) {
           const stagedKeys = Object.keys(stagedImages);
+          const hasUnsaved = stagedKeys.length > 0 || JSON.stringify(data) !== JSON.stringify(baseData);
           document.getElementById('btn-open-gh-connect').style.display = CLOUD_API_URL ? 'none' : 'inline-flex';
           if (CLOUD_API_URL) {
             document.getElementById('admin-mode-label').textContent = '🔓 Sesión: Builes (conectado a Cloudflare KV)';
@@ -1824,9 +1915,12 @@
               ? '🔓 Sesión: Builes (conectado a GitHub)'
               : '🔓 Sesión: Builes (modo descarga local)';
           }
-          document.getElementById('admin-pending-count').textContent = stagedKeys.length > 0
-            ? `${stagedKeys.length} comprobante(s) nuevo(s) listo(s) para guardar.`
-            : 'Puedes marcar meses, registrar abonos y subir fotos desde cámara o galería.';
+          const pendingEl = document.getElementById('admin-pending-count');
+          if (hasUnsaved) {
+            pendingEl.innerHTML = `<span style="color:var(--lime);font-weight:700;">⚠️ Tienes cambios sin publicar: pulsa "☁️ Guardar y Publicar" para guardarlos en la nube.</span>`;
+          } else {
+            pendingEl.textContent = 'Puedes marcar meses, editar/quitar abonos y subir fotos desde cámara o galería.';
+          }
 
           const stagedBox = document.getElementById('staged-receipts-box');
           if (stagedKeys.length > 0) {
@@ -1853,6 +1947,7 @@
         renderSummary(metrics);
         if (ui.isAdmin) renderEditAbonosList(metrics);
         renderDetailTable(metrics);
+        if (ui.isAdmin) attachAbonoActionListeners();
       }
 
       // GitHub API Helpers
@@ -2145,7 +2240,67 @@
         document.getElementById('abono-receipt-preview').innerHTML = '';
         tempAbonoReceipt = null;
         renderAll();
-        showToast('Abono agregado. Pulsa "Guardar y Publicar en GitHub" arriba.');
+        showToast('Abono agregado. Pulsa "☁️ Guardar y Publicar" arriba.');
+      });
+
+      // Edit Abono Modal handlers
+      document.getElementById('btn-close-edit-abono').addEventListener('click', () => {
+        document.getElementById('modal-edit-abono').classList.remove('open');
+      });
+      document.getElementById('btn-edit-abono-camera').addEventListener('click', () => document.getElementById('input-edit-abono-camera').click());
+      document.getElementById('btn-edit-abono-gallery').addEventListener('click', () => document.getElementById('input-edit-abono-gallery').click());
+
+      async function handleEditAbonoFile(file) {
+        if (!file || editingAbonoIdx === null) return;
+        try {
+          const { dataUrl, base64 } = await compressImageFile(file);
+          const fecha = document.getElementById('edit-abono-fecha').value || todayISO;
+          const existing = data.abonos[editingAbonoIdx];
+          const filename = existing && existing.comprobante
+            ? existing.comprobante.split('/').pop()
+            : receiptNameForAbono(fecha);
+          tempEditAbonoReceipt = {
+            filename,
+            path: `comprobantes/${filename}`,
+            dataUrl,
+            base64
+          };
+          document.getElementById('edit-abono-receipt-preview').innerHTML =
+            `<span class="receipt-preview-chip"><img src="${dataUrl}" alt="Recibo" /> <span>${filename}</span></span>`;
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      document.getElementById('input-edit-abono-camera').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
+      document.getElementById('input-edit-abono-gallery').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
+
+      document.getElementById('btn-save-edit-abono').addEventListener('click', () => {
+        if (editingAbonoIdx === null || !data.abonos[editingAbonoIdx]) return;
+        const fecha = document.getElementById('edit-abono-fecha').value || todayISO;
+        const valor = Number(document.getElementById('edit-abono-valor').value) || 0;
+        const tipo = document.getElementById('edit-abono-tipo').value;
+        const nota = document.getElementById('edit-abono-nota').value.trim();
+        if (valor <= 0) {
+          showToast('El valor del abono debe ser mayor a $0.');
+          return;
+        }
+        const entry = { ...data.abonos[editingAbonoIdx], fecha, valor, tipo, nota };
+        if (tempEditAbonoReceipt) {
+          stagedImages[tempEditAbonoReceipt.path] = {
+            filename: tempEditAbonoReceipt.filename,
+            dataUrl: tempEditAbonoReceipt.dataUrl,
+            base64: tempEditAbonoReceipt.base64
+          };
+          entry.comprobante = tempEditAbonoReceipt.path;
+        }
+        data.abonos[editingAbonoIdx] = entry;
+        data.abonos.sort((a, b) => a.fecha.localeCompare(b.fecha));
+        document.getElementById('modal-edit-abono').classList.remove('open');
+        editingAbonoIdx = null;
+        tempEditAbonoReceipt = null;
+        renderAll();
+        showToast('Abono actualizado. Pulsa "☁️ Guardar y Publicar" arriba.');
       });
 
       // Admin Login / Logout / GitHub Connection
