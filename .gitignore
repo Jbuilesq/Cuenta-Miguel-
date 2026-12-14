@@ -1,0 +1,3 @@
+# No subir archivos Excel privados a GitHub
+*.xlsx
+~$*.xlsx
