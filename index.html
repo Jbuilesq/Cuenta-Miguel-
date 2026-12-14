@@ -1051,6 +1051,8 @@
       const REPO_OWNER = 'Jbuilesq';
       const REPO_NAME = 'Cuenta-Miguel-';
       const REPO_BRANCH = 'main';
+      // Pega aqui la URL de tu Cloudflare Worker cuando lo despliegues (ej. 'https://cuenta-miguel-api.tu-usuario.workers.dev')
+      const CLOUD_API_URL = '';
 
       const MONTHS_ES = [
         'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -1893,10 +1895,11 @@
       async function publishAllToGitHub() {
         if (ui.publishing) return;
 
-        // If running via local .env server (server.ps1)
-        if (ui.localBridgeEnabled) {
+        // If running via local .env server (server.ps1) or Cloud Worker (.env en Cloudflare)
+        const remoteEndpoint = ui.localBridgeEnabled ? './api/publish' : CLOUD_API_URL;
+        if (remoteEndpoint) {
           if (!ui.adminCreds) {
-            showToast('Vuelve a ingresar con Builes para autorizar la publicación con .env.');
+            showToast('Confirma tu usuario y contraseña de Builes para publicar.');
             openAdminLoginModal();
             return;
           }
@@ -1910,7 +1913,7 @@
               filename: stagedImages[p].filename,
               base64: stagedImages[p].base64
             }));
-            const res = await fetch('./api/publish', {
+            const res = await fetch(remoteEndpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1925,7 +1928,7 @@
             stagedImages = {};
             baseData = JSON.parse(JSON.stringify(data));
             renderAll();
-            showToast('✅ ¡Guardado en local y publicado en GitHub usando .env!');
+            showToast('✅ ¡Publicado en GitHub! Se verá en línea en ~30 segundos.');
           } catch (err) {
             showToast('Error: ' + err.message);
           } finally {
