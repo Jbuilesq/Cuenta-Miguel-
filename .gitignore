@@ -1,3 +1,7 @@
-# No subir archivos Excel privados a GitHub
+# No subir archivos Excel privados ni secretos .env a GitHub
 *.xlsx
 ~$*.xlsx
+.env
+.env.*
+server.ps1
+iniciar-admin.bat

@@ -1084,6 +1084,9 @@
       let ui = {
         isAdmin: false,
         ghToken: '',
+        localBridgeEnabled: false,
+        localBridgeHasToken: false,
+        adminCreds: null,
         largeText: false,
         publishing: false,
         openYear: null
@@ -1789,9 +1792,15 @@
         }
         if (ui.isAdmin) {
           const stagedKeys = Object.keys(stagedImages);
-          document.getElementById('admin-mode-label').textContent = ui.ghToken
-            ? '🔓 Sesión: Builes (conectado a GitHub)'
-            : '🔓 Sesión: Builes (modo descarga local)';
+          if (ui.localBridgeEnabled) {
+            document.getElementById('admin-mode-label').textContent = ui.localBridgeHasToken
+              ? '🔓 Sesión: Builes (conectado vía .env)'
+              : '🔓 Sesión: Builes (pega tu token en .env)';
+          } else {
+            document.getElementById('admin-mode-label').textContent = ui.ghToken
+              ? '🔓 Sesión: Builes (conectado a GitHub)'
+              : '🔓 Sesión: Builes (modo descarga local)';
+          }
           document.getElementById('admin-pending-count').textContent = stagedKeys.length > 0
             ? `${stagedKeys.length} comprobante(s) nuevo(s) listo(s) para guardar.`
             : 'Puedes marcar meses, registrar abonos y subir fotos desde cámara o galería.';
@@ -1868,8 +1877,65 @@
         }
       }
 
+      async function detectLocalEnvBridge() {
+        try {
+          const res = await fetch('./api/local-auth-available', { cache: 'no-store' });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.enabled) {
+              ui.localBridgeEnabled = true;
+              ui.localBridgeHasToken = Boolean(j.hasToken);
+            }
+          }
+        } catch {}
+      }
+
       async function publishAllToGitHub() {
         if (ui.publishing) return;
+
+        // If running via local .env server (server.ps1)
+        if (ui.localBridgeEnabled) {
+          if (!ui.adminCreds) {
+            showToast('Vuelve a ingresar con Builes para autorizar la publicación con .env.');
+            openAdminLoginModal();
+            return;
+          }
+          const btn = document.getElementById('btn-publish-github');
+          ui.publishing = true;
+          btn.disabled = true;
+          btn.textContent = '⏳ Publicando...';
+          try {
+            const images = Object.keys(stagedImages).map(p => ({
+              path: p,
+              filename: stagedImages[p].filename,
+              base64: stagedImages[p].base64
+            }));
+            const res = await fetch('./api/publish', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user: ui.adminCreds.user,
+                pass: ui.adminCreds.pass,
+                images,
+                pagosJson: JSON.stringify(data, null, 2) + '\n'
+              })
+            });
+            const out = await res.json();
+            if (!res.ok) throw new Error(out.error || `Error ${res.status}`);
+            stagedImages = {};
+            baseData = JSON.parse(JSON.stringify(data));
+            renderAll();
+            showToast('✅ ¡Guardado en local y publicado en GitHub usando .env!');
+          } catch (err) {
+            showToast('Error: ' + err.message);
+          } finally {
+            ui.publishing = false;
+            btn.disabled = false;
+            btn.textContent = '☁️ Guardar y Publicar';
+          }
+          return;
+        }
+
         if (!ui.ghToken) {
           document.getElementById('input-gh-token').value = '';
           document.getElementById('modal-gh-connect').classList.add('open');
@@ -2087,6 +2153,7 @@
           return;
         }
         ui.isAdmin = true;
+        ui.adminCreds = { user, pass };
         if (document.getElementById('chk-remember-admin').checked) {
           try { localStorage.setItem(ADMIN_SESSION_KEY, ADMIN_HASH); } catch {}
         }
@@ -2151,6 +2218,7 @@
 
       document.getElementById('btn-logout-admin').addEventListener('click', () => {
         ui.isAdmin = false;
+        ui.adminCreds = null;
         try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
         renderAll();
         showToast('Sesión cerrada (vista solo lectura).');
@@ -2183,6 +2251,7 @@
       // Init
       (async function init() {
         loadPrefs();
+        await detectLocalEnvBridge();
         await loadPagosJson();
 
         const params = new URLSearchParams(window.location.search);
