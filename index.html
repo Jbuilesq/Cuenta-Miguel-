@@ -483,6 +483,25 @@
       border-radius: 6px;
     }
 
+    .chip-clear-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--red-border);
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.78rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+    }
+    .chip-clear-btn:hover { background: var(--red-strong); color: #fff; }
+
     /* Table & Mobile Cards */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
     table { width: 100%; border-collapse: collapse; background: var(--surface); }
@@ -973,7 +992,8 @@
       </div>
       <div id="month-upload-preview-wrap" style="display: none; text-align: center;">
         <img id="month-upload-preview" class="modal-img" alt="Vista previa del comprobante" style="max-height: 45vh;" />
-        <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+        <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="btn btn-danger-outline" id="btn-clear-month-upload">✕ Quitar foto</button>
           <button type="button" class="btn btn-success" id="btn-confirm-month-upload">💾 Guardar comprobante y pago</button>
         </div>
       </div>
@@ -1108,6 +1128,8 @@
       let tempMonthUpload = null; // { key, year, month, path, filename, dataUrl, base64 }
       let editingAbonoIdx = null;
       let tempEditAbonoReceipt = null;
+      let removeEditAbonoReceipt = false;
+      let receiptCacheBust = Date.now();
 
       let ui = {
         isAdmin: false,
@@ -1145,7 +1167,8 @@
 
       function receiptNameForAbono(fechaStr) {
         const d = parseYM(fechaStr);
-        const base = `Abono_${MONTHS_ES[d.month - 1]}_${d.year}`;
+        const stamp = String(Date.now()).slice(-6);
+        const base = `Abono_${MONTHS_ES[d.month - 1]}_${d.year}_${stamp}`;
         let candidate = `${base}.jpg`;
         let counter = 2;
         const used = new Set((data.abonos || []).map(a => a.comprobante).filter(Boolean));
@@ -1275,9 +1298,18 @@
         if (stagedImages[path]) return stagedImages[path].dataUrl;
         if (CLOUD_API_URL) {
           const filename = path.split('/').pop();
-          return `${CLOUD_API_URL.replace(/\/$/, '')}/receipt/${encodeURIComponent(filename)}`;
+          return `${CLOUD_API_URL.replace(/\/$/, '')}/receipt/${encodeURIComponent(filename)}?v=${receiptCacheBust}`;
         }
-        return `./${path}?t=${Date.now()}`;
+        return `./${path}?v=${receiptCacheBust}`;
+      }
+
+      function renderReceiptChip(containerEl, src, label, onClear) {
+        containerEl.innerHTML = `<span class="receipt-preview-chip">
+          <img src="${src}" alt="Recibo" />
+          <span>${label}</span>
+          <button type="button" class="chip-clear-btn" aria-label="Quitar foto" title="Quitar esta foto">✕</button>
+        </span>`;
+        containerEl.querySelector('.chip-clear-btn').addEventListener('click', onClear);
       }
 
       function openReceiptModal(path, title) {
@@ -1634,6 +1666,7 @@
         if (!a) return;
         editingAbonoIdx = idx;
         tempEditAbonoReceipt = null;
+        removeEditAbonoReceipt = false;
         document.getElementById('edit-abono-fecha').value = a.fecha || todayISO;
         document.getElementById('edit-abono-valor').value = a.valor || 0;
         document.getElementById('edit-abono-tipo').value = a.tipo || 'intereses';
@@ -1641,7 +1674,13 @@
         const prev = document.getElementById('edit-abono-receipt-preview');
         if (a.comprobante) {
           const src = getReceiptSrc(a.comprobante);
-          prev.innerHTML = `<span class="receipt-preview-chip"><img src="${src}" alt="Recibo" /> <span>${a.comprobante.split('/').pop()}</span></span>`;
+          renderReceiptChip(prev, src, a.comprobante.split('/').pop(), () => {
+            tempEditAbonoReceipt = null;
+            removeEditAbonoReceipt = true;
+            prev.innerHTML = '';
+            document.getElementById('input-edit-abono-camera').value = '';
+            document.getElementById('input-edit-abono-gallery').value = '';
+          });
         } else {
           prev.innerHTML = '';
         }
@@ -2083,6 +2122,7 @@
             const out = await res.json();
             if (!res.ok) throw new Error(out.error || `Error ${res.status}`);
             stagedImages = {};
+            receiptCacheBust = Date.now();
             baseData = JSON.parse(JSON.stringify(data));
             renderAll();
             showToast(successMsg || '✅ ¡Guardado en Cloudflare KV!');
@@ -2113,6 +2153,7 @@
           const jsonStr = JSON.stringify(data, null, 2) + '\n';
           await putGitHubFile('pagos.json', toBase64UTF8(jsonStr), 'Actualizar pagos y comprobantes', ui.ghToken);
           stagedImages = {};
+          receiptCacheBust = Date.now();
           baseData = JSON.parse(JSON.stringify(data));
           renderAll();
           showToast(successMsg || '✅ ¡Guardado en GitHub!');
@@ -2187,8 +2228,24 @@
         }
       }
 
-      document.getElementById('input-month-camera').addEventListener('change', (e) => handleMonthFileSelected(e.target.files[0]));
-      document.getElementById('input-month-gallery').addEventListener('change', (e) => handleMonthFileSelected(e.target.files[0]));
+      document.getElementById('input-month-camera').addEventListener('change', (e) => {
+        handleMonthFileSelected(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('input-month-gallery').addEventListener('change', (e) => {
+        handleMonthFileSelected(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-clear-month-upload').addEventListener('click', () => {
+        if (tempMonthUpload) {
+          tempMonthUpload.dataUrl = null;
+          tempMonthUpload.base64 = null;
+        }
+        document.getElementById('month-upload-preview').src = '';
+        document.getElementById('month-upload-preview-wrap').style.display = 'none';
+        document.getElementById('input-month-camera').value = '';
+        document.getElementById('input-month-gallery').value = '';
+      });
 
       document.getElementById('btn-confirm-month-upload').addEventListener('click', async () => {
         if (!tempMonthUpload || !tempMonthUpload.base64) return;
@@ -2235,15 +2292,26 @@
             dataUrl,
             base64
           };
-          document.getElementById('abono-receipt-preview').innerHTML =
-            `<span class="receipt-preview-chip"><img src="${dataUrl}" alt="Recibo" /> <span>${filename}</span></span>`;
+          const prev = document.getElementById('abono-receipt-preview');
+          renderReceiptChip(prev, dataUrl, filename, () => {
+            tempAbonoReceipt = null;
+            prev.innerHTML = '';
+            document.getElementById('input-abono-camera').value = '';
+            document.getElementById('input-abono-gallery').value = '';
+          });
         } catch (err) {
           showToast(err.message);
         }
       }
 
-      document.getElementById('input-abono-camera').addEventListener('change', (e) => handleAbonoFileSelected(e.target.files[0]));
-      document.getElementById('input-abono-gallery').addEventListener('change', (e) => handleAbonoFileSelected(e.target.files[0]));
+      document.getElementById('input-abono-camera').addEventListener('change', (e) => {
+        handleAbonoFileSelected(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('input-abono-gallery').addEventListener('change', (e) => {
+        handleAbonoFileSelected(e.target.files[0]);
+        e.target.value = '';
+      });
 
       document.getElementById('btn-add-abono').addEventListener('click', async () => {
         const fecha = document.getElementById('abono-fecha').value || todayISO;
@@ -2256,8 +2324,8 @@
         }
         const entry = { fecha, valor, tipo, nota };
         if (tempAbonoReceipt) {
-          const filename = receiptNameForAbono(fecha);
-          const path = `comprobantes/${filename}`;
+          const filename = tempAbonoReceipt.filename;
+          const path = tempAbonoReceipt.path;
           stagedImages[path] = {
             filename,
             dataUrl: tempAbonoReceipt.dataUrl,
@@ -2275,6 +2343,8 @@
         document.getElementById('abono-valor').value = '';
         document.getElementById('abono-nota').value = '';
         document.getElementById('abono-receipt-preview').innerHTML = '';
+        document.getElementById('input-abono-camera').value = '';
+        document.getElementById('input-abono-gallery').value = '';
         tempAbonoReceipt = null;
         renderAll();
         const coveredCount = entry.asignacion ? Object.keys(entry.asignacion).length : 0;
@@ -2296,25 +2366,35 @@
         try {
           const { dataUrl, base64 } = await compressImageFile(file);
           const fecha = document.getElementById('edit-abono-fecha').value || todayISO;
-          const existing = data.abonos[editingAbonoIdx];
-          const filename = existing && existing.comprobante
-            ? existing.comprobante.split('/').pop()
-            : receiptNameForAbono(fecha);
+          const filename = receiptNameForAbono(fecha);
+          removeEditAbonoReceipt = false;
           tempEditAbonoReceipt = {
             filename,
             path: `comprobantes/${filename}`,
             dataUrl,
             base64
           };
-          document.getElementById('edit-abono-receipt-preview').innerHTML =
-            `<span class="receipt-preview-chip"><img src="${dataUrl}" alt="Recibo" /> <span>${filename}</span></span>`;
+          const prev = document.getElementById('edit-abono-receipt-preview');
+          renderReceiptChip(prev, dataUrl, filename, () => {
+            tempEditAbonoReceipt = null;
+            removeEditAbonoReceipt = true;
+            prev.innerHTML = '';
+            document.getElementById('input-edit-abono-camera').value = '';
+            document.getElementById('input-edit-abono-gallery').value = '';
+          });
         } catch (err) {
           showToast(err.message);
         }
       }
 
-      document.getElementById('input-edit-abono-camera').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
-      document.getElementById('input-edit-abono-gallery').addEventListener('change', (e) => handleEditAbonoFile(e.target.files[0]));
+      document.getElementById('input-edit-abono-camera').addEventListener('change', (e) => {
+        handleEditAbonoFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('input-edit-abono-gallery').addEventListener('change', (e) => {
+        handleEditAbonoFile(e.target.files[0]);
+        e.target.value = '';
+      });
 
       document.getElementById('btn-save-edit-abono').addEventListener('click', async () => {
         if (editingAbonoIdx === null || !data.abonos[editingAbonoIdx]) return;
@@ -2337,6 +2417,8 @@
             base64: tempEditAbonoReceipt.base64
           };
           entry.comprobante = tempEditAbonoReceipt.path;
+        } else if (removeEditAbonoReceipt) {
+          delete entry.comprobante;
         }
         if (entry.tipo === 'intereses') {
           allocateInterestAbono(entry);
@@ -2346,6 +2428,7 @@
         document.getElementById('modal-edit-abono').classList.remove('open');
         editingAbonoIdx = null;
         tempEditAbonoReceipt = null;
+        removeEditAbonoReceipt = false;
         renderAll();
         await saveChangesNow('✅ Abono actualizado y guardado.');
       });
