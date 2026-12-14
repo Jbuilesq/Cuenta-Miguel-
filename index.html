@@ -1141,6 +1141,21 @@
       }
 
       async function loadPagosJson() {
+        if (CLOUD_API_URL) {
+          try {
+            const cRes = await fetch(`${CLOUD_API_URL.replace(/\/$/, '')}/pagos?t=${Date.now()}`, { cache: 'no-store' });
+            if (cRes.ok) {
+              const json = await cRes.json();
+              if (json && json.prestamo && json.mesesPagados) {
+                if (!json.comprobantes) json.comprobantes = {};
+                if (!json.abonos) json.abonos = [];
+                baseData = json;
+                data = JSON.parse(JSON.stringify(json));
+                return;
+              }
+            }
+          } catch {}
+        }
         try {
           const res = await fetch(`./pagos.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
@@ -1231,6 +1246,10 @@
       function getReceiptSrc(path) {
         if (!path) return null;
         if (stagedImages[path]) return stagedImages[path].dataUrl;
+        if (CLOUD_API_URL) {
+          const filename = path.split('/').pop();
+          return `${CLOUD_API_URL.replace(/\/$/, '')}/receipt/${encodeURIComponent(filename)}`;
+        }
         return `./${path}?t=${Date.now()}`;
       }
 
@@ -1794,7 +1813,9 @@
         }
         if (ui.isAdmin) {
           const stagedKeys = Object.keys(stagedImages);
-          if (ui.localBridgeEnabled) {
+          if (CLOUD_API_URL) {
+            document.getElementById('admin-mode-label').textContent = '🔓 Sesión: Builes (conectado a Cloudflare KV)';
+          } else if (ui.localBridgeEnabled) {
             document.getElementById('admin-mode-label').textContent = ui.localBridgeHasToken
               ? '🔓 Sesión: Builes (conectado vía .env)'
               : '🔓 Sesión: Builes (pega tu token en .env)';
@@ -1895,8 +1916,10 @@
       async function publishAllToGitHub() {
         if (ui.publishing) return;
 
-        // If running via local .env server (server.ps1) or Cloud Worker (.env en Cloudflare)
-        const remoteEndpoint = ui.localBridgeEnabled ? './api/publish' : CLOUD_API_URL;
+        // If running via local .env server (server.ps1) or Cloudflare KV Worker
+        const remoteEndpoint = ui.localBridgeEnabled
+          ? './api/publish'
+          : (CLOUD_API_URL ? `${CLOUD_API_URL.replace(/\/$/, '')}/publish` : '');
         if (remoteEndpoint) {
           if (!ui.adminCreds) {
             showToast('Confirma tu usuario y contraseña de Builes para publicar.');
@@ -1906,7 +1929,7 @@
           const btn = document.getElementById('btn-publish-github');
           ui.publishing = true;
           btn.disabled = true;
-          btn.textContent = '⏳ Publicando...';
+          btn.textContent = '⏳ Guardando...';
           try {
             const images = Object.keys(stagedImages).map(p => ({
               path: p,
@@ -1928,7 +1951,9 @@
             stagedImages = {};
             baseData = JSON.parse(JSON.stringify(data));
             renderAll();
-            showToast('✅ ¡Publicado en GitHub! Se verá en línea en ~30 segundos.');
+            showToast(CLOUD_API_URL
+              ? '✅ ¡Guardado en Cloudflare! Ya es visible al instante para Miguel.'
+              : '✅ ¡Guardado en local y publicado en GitHub usando .env!');
           } catch (err) {
             showToast('Error: ' + err.message);
           } finally {
