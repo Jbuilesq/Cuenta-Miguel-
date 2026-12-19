@@ -1,69 +1,167 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estado de Cuenta — Préstamo Miguel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <style>
+    /* ═══════════════════════════════════════
+       DESIGN TOKENS — PROPUESTA MORADO (DS v1.0)
+    ═══════════════════════════════════════ */
     :root {
-      --bg: #070b12;
-      --surface: #0d131d;
-      --surface-soft: #131b29;
-      --surface-3: #182234;
-      --border: #1e293b;
-      --border-bright: #2d3d57;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      /* Marca */
+      --brand:        #7C3AED;
+      --brand-press:  #5B21B6;
+      --brand-over:   #4C1D95;
+      --brand-dis:    #F1F1F1;
+      --brand-unsel:  #C3C3C3;
+      --brand-bg:     #F3EEFF;
 
-      --lime: #a3e635;
-      --lime-strong: #84cc16;
-      --lime-soft: rgba(163, 230, 53, 0.13);
-      --lime-border: rgba(163, 230, 53, 0.38);
+      /* Tipografía */
+      --text-principal:  #7C3AED;
+      --text-body:       #1A1A1A;
+      --text-ph-active:  #999999;
+      --text-ph-dis:     #F5F5F5;
+      --text-pos:        #FFFFFF;
+      --text-neg:        #000000;
 
-      --cyan: #38bdf8;
-      --cyan-strong: #0ea5e9;
-      --cyan-soft: rgba(56, 189, 248, 0.12);
-      --cyan-border: rgba(56, 189, 248, 0.38);
+      /* Superficies / Interfaz */
+      --surface-0:  #FFFFFF;
+      --surface-1:  #FAFAFA;
+      --surface-2:  #E7E7E7;
+      --surface-3:  #C3C3C3;
 
-      --red: #f87171;
-      --red-strong: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
-      --red-border: rgba(239, 68, 68, 0.38);
+      /* Iconografía */
+      --icon-mid:   #CACACA;
+      --icon-light: rgba(202,202,202,0.8);
 
-      --purple: #c084fc;
-      --purple-soft: rgba(168, 85, 247, 0.14);
-      --purple-border: rgba(168, 85, 247, 0.38);
+      /* Estados */
+      --error:      #E5003B;
+      --warning:    #FFD600;
+      --success:    #00B86B;
+      --info:       #00AEEF;
+      --alt2:       #DB2777;
 
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-      --radius: 16px;
-      --font-scale: 1;
+      --error-bg:   #FFF0F4;
+      --warning-bg: #FFFDE7;
+      --success-bg: #E8FFF4;
+      --info-bg:    #E0F7FF;
+      --alt2-bg:    #FCE7F3;
+
+      --error-text:   #8B0022;
+      --warning-text: #7A5F00;
+      --success-text: #005C38;
+      --info-text:    #005C80;
+
+      /* Sistema */
+      --radius:      15px;
+      --radius-full: 9999px;
+      --font-scale:  1;
+
+      /* Alias semánticos */
+      --bg:            var(--surface-1);
+      --surface:       var(--surface-0);
+      --surface-soft:  var(--surface-1);
+      --border:        var(--surface-2);
+      --border-bright: var(--surface-3);
+      --text:          var(--text-body);
+      --text-muted:    #555555;
+      --text-dim:      var(--text-ph-active);
+
+      --lime:          var(--success);
+      --lime-strong:   var(--success);
+      --lime-soft:     var(--success-bg);
+      --lime-border:   rgba(0, 184, 107, 0.35);
+
+      --cyan:          var(--brand);
+      --cyan-strong:   var(--brand-press);
+      --cyan-soft:     var(--brand-bg);
+      --cyan-border:   rgba(124, 58, 237, 0.32);
+
+      --red:           var(--error);
+      --red-strong:    var(--error);
+      --red-soft:      var(--error-bg);
+      --red-border:    rgba(229, 0, 59, 0.32);
+
+      --purple:        var(--brand);
+      --purple-soft:   var(--brand-bg);
+      --purple-border: rgba(124, 58, 237, 0.35);
+    }
+
+    [data-theme="dark"] {
+      --brand:        #8B5CF6;
+      --brand-press:  #6D28D9;
+      --brand-over:   #C4B5FD;
+      --brand-dis:    #2A2A2A;
+      --brand-unsel:  #555555;
+      --brand-bg:     #1E1633;
+
+      --text-principal:  #A78BFA;
+      --text-body:       #F0F0F0;
+      --text-ph-active:  #888888;
+      --text-ph-dis:     #3A3A3A;
+      --text-pos:        #1A1A1A;
+      --text-neg:        #FFFFFF;
+
+      --surface-0:  #1E1E1E;
+      --surface-1:  #141414;
+      --surface-2:  #2A2A2A;
+      --surface-3:  #444444;
+
+      --error-bg:   #2D0A12;
+      --warning-bg: #2D2600;
+      --success-bg: #002D1A;
+      --info-bg:    #001A2D;
+      --alt2-bg:    #2D0A1E;
+
+      --error-text:   #FF8FA8;
+      --warning-text: #FFE566;
+      --success-text: #4ADE9A;
+      --info-text:    #67D5FF;
+
+      --text-muted: #B0B0B0;
     }
 
     body.large-text { --font-scale: 1.16; }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 15% 0%, #0f172a 0%, var(--bg) 55%);
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: var(--surface-1);
+      color: var(--text-body);
       font-size: calc(16px * var(--font-scale));
-      line-height: 1.5;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Header */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    /* Sticky Topbar (DS v1.0) */
     .topbar {
-      background: linear-gradient(135deg, #090e17 0%, #101928 100%);
-      color: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding: 24px 16px 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 250, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 12px 16px;
+    }
+    [data-theme="dark"] .topbar {
+      background: rgba(20, 20, 20, 0.94);
     }
 
     .topbar-inner {
@@ -73,21 +171,41 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background: var(--brand);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-mark .material-symbols-outlined { font-size: 22px; color: #FFFFFF; }
+
+    .brand-text { min-width: 0; }
     .brand h1 {
       margin: 0;
-      font-size: calc(1.55rem * var(--font-scale));
+      font-size: calc(1.15rem * var(--font-scale));
       font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
+      color: var(--text-body);
+      line-height: 1.25;
     }
-
-    .brand p {
-      margin: 4px 0 0;
-      color: var(--text-muted);
-      font-size: calc(0.95rem * var(--font-scale));
+    .brand-ver {
+      font-size: calc(0.75rem * var(--font-scale));
+      color: var(--text-ph-active);
+      letter-spacing: 0.03em;
     }
 
     .topbar-actions {
@@ -97,212 +215,345 @@
       align-items: center;
     }
 
+    /* Pill Buttons — 44px min touch target (DS v1.0) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 44px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-bright);
-      background: var(--surface-soft);
-      color: var(--text);
+      padding: 0 20px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-body);
       font-family: inherit;
-      font-size: calc(0.92rem * var(--font-scale));
-      font-weight: 600;
+      font-size: calc(0.88rem * var(--font-scale));
+      font-weight: 500;
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
       text-decoration: none;
+      white-space: nowrap;
     }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled {
+      background: var(--brand-dis);
+      color: var(--surface-3);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .btn-ghost-light {
-      background: var(--surface-soft);
-      color: var(--text);
-      border-color: var(--border-bright);
+      background: var(--surface-0);
+      color: var(--text-body);
+      border: 1.5px solid var(--surface-2);
     }
-    .btn-ghost-light:hover { background: var(--surface-3); border-color: #475569; }
-    .btn-ghost-light.active { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
+    .btn-ghost-light:hover {
+      background: var(--brand-bg);
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+    .btn-ghost-light.active {
+      background: var(--brand-bg);
+      color: var(--brand);
+      border-color: var(--brand);
+      font-weight: 700;
+    }
 
     .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: var(--cyan);
-      color: #ffffff;
+      background: var(--brand);
+      color: #FFFFFF;
     }
-    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:hover { background: var(--brand-over); color: #FFFFFF; }
+    .btn-primary:active { background: var(--brand-press); }
+    .btn-primary.active {
+      background: var(--brand-bg);
+      color: var(--brand);
+      border: 1.5px solid var(--brand);
+    }
 
     .btn-success {
-      background: #166534;
-      border-color: var(--lime-border);
-      color: #ecfccb;
+      background: var(--success);
+      color: #FFFFFF;
     }
-    .btn-success:hover { background: #15803d; }
+    .btn-success:hover { filter: brightness(0.94); }
 
     .btn-sm {
       min-height: 36px;
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: calc(0.84rem * var(--font-scale));
+      padding: 0 14px;
+      font-size: calc(0.82rem * var(--font-scale));
     }
 
     .btn-danger-outline {
-      background: var(--red-soft);
-      color: var(--red);
-      border-color: var(--red-border);
+      background: var(--error-bg);
+      color: var(--error-text);
       min-height: 36px;
-      padding: 6px 10px;
-      font-size: calc(0.84rem * var(--font-scale));
+      padding: 0 14px;
+      font-size: calc(0.82rem * var(--font-scale));
     }
+    .btn-danger-outline:hover { background: var(--error); color: #FFFFFF; }
 
-    .btn-outline { background: var(--surface-soft); color: var(--text); border-color: var(--border-bright); }
-    .btn-outline:hover { background: var(--surface-3); }
-
-    /* Navigation Tabs */
-    .nav-wrap {
-      background: rgba(11, 16, 25, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .tabs {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      flex: 1 1 auto;
-      min-height: 46px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid transparent;
+    .btn-outline {
       background: transparent;
-      color: var(--text-muted);
+      color: var(--brand);
+      border: 1.5px solid var(--brand);
+    }
+    .btn-outline:hover { background: var(--brand-bg); }
+
+    /* Dark mode toggle pill (DS v1.0) */
+    .dm-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--surface-0);
+      border: 1.5px solid var(--surface-2);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      color: var(--text-body);
       font-family: inherit;
-      font-size: calc(0.96rem * var(--font-scale));
+      font-size: calc(0.85rem * var(--font-scale));
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .dm-toggle:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-bg); }
+    .dm-track {
+      width: 34px;
+      height: 18px;
+      border-radius: var(--radius-full);
+      background: var(--surface-3);
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .dm-track { background: var(--brand); }
+    .dm-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: left 0.2s;
+    }
+    [data-theme="dark"] .dm-thumb { left: 19px; }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 10px 12px; }
+      .topbar-actions { width: 100%; justify-content: flex-start; }
+      .btn { padding: 0 14px; font-size: calc(0.84rem * var(--font-scale)); }
+    }
+
+    /* Main layout (Mobile-first margins 16px, web max 1120px) */
+    main {
+      max-width: 1120px;
+      margin: 16px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Compact Hero Card (DS v1.0) */
+    .hero-banner {
+      background: #1A1A1A;
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    [data-theme="dark"] .hero-banner { background: #0D0D0D; }
+    .hero-glow {
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.36) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-ey {
+      font-size: calc(0.72rem * var(--font-scale));
       font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #A78BFA;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-banner h2 {
+      margin: 0 0 6px;
+      font-size: calc(1.5rem * var(--font-scale));
+      font-weight: 700;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .hero-banner h2 em { color: #A78BFA; font-style: normal; }
+    .hero-banner p {
+      margin: 0;
+      font-size: calc(0.9rem * var(--font-scale));
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 720px;
+    }
+    @media (max-width: 560px) {
+      .hero-banner { padding: 20px 18px; }
+    }
+
+    /* Segmented Control Navigation (DS v1.0) */
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+    .tabs {
+      background: var(--surface-2);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: transparent;
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: calc(0.92rem * var(--font-scale));
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 8px;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
-
-    @media (max-width: 560px) {
-      .tabs { padding: 8px 10px; gap: 6px; }
-      .tab-btn { font-size: calc(0.86rem * var(--font-scale)); padding: 8px 10px; min-height: 42px; }
-    }
-
-    .tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .tab-btn:hover { color: var(--brand); }
     .tab-btn.active {
-      background: var(--cyan-soft);
-      color: var(--cyan);
-      border-color: var(--cyan-border);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.12);
+      background: var(--surface-0);
+      color: var(--brand);
+      font-weight: 700;
     }
-
-    /* Main layout */
-    main {
-      max-width: 1120px;
-      margin: 22px auto 48px;
-      padding: 0 16px;
+    .tab-btn.active .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
     }
 
     .tab-panel { display: none; animation: fadeIn 0.2s ease; }
     .tab-panel.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Intro Banner */
+    /* Inline Alert Banner (DS v1.0: left border 4px, semantic bg, 15px radius, NO shadow) */
     .intro-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--cyan);
+      background: var(--brand-bg);
+      border-left: 4px solid var(--brand);
       border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
     }
-
-    .intro-card h2 { margin: 0 0 6px; font-size: calc(1.15rem * var(--font-scale)); color: var(--text); }
-    .intro-card p { margin: 0; color: var(--text-muted); font-size: calc(0.98rem * var(--font-scale)); }
-    .intro-card strong { color: var(--text); }
+    .intro-card h2 {
+      margin: 0 0 6px;
+      font-size: calc(1.05rem * var(--font-scale));
+      font-weight: 700;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .intro-card h2 .material-symbols-outlined { color: var(--brand); }
+    .intro-card p { margin: 0; color: var(--text-body); font-size: calc(0.95rem * var(--font-scale)); }
+    .intro-card strong { color: var(--text-body); font-weight: 700; }
 
     .status-pill-inline {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: calc(0.82rem * var(--font-scale));
-      font-weight: 700;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: calc(0.8rem * var(--font-scale));
+      font-weight: 500;
       margin-top: 10px;
     }
+    .pill-blue { background: var(--surface-0); color: var(--brand); }
+    .pill-green { background: var(--success-bg); color: var(--success-text); }
+    .pill-amber { background: var(--error-bg); color: var(--error-text); }
 
-    .pill-blue { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-border); }
-    .pill-green { background: var(--lime-soft); color: var(--lime); border: 1px solid var(--lime-border); }
-    .pill-amber { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
-
-    /* KPI Grid */
+    /* KPI Grid (DS v1.0 Cards — contraste puro, sin sombra) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
 
     .kpi-card {
-      background: linear-gradient(180deg, #111826 0%, var(--surface) 100%);
-      border: 1px solid var(--border);
+      background: var(--surface-0);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
-
-    .kpi-card.kpi-capital { border-top: 4px solid var(--cyan); }
-    .kpi-card.kpi-paid { border-top: 4px solid var(--lime); }
-    .kpi-card.kpi-pending { border-top: 4px solid var(--red-strong); }
-    .kpi-card.kpi-total { border-top: 4px solid var(--purple); }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dc-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--surface-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dc-icon .material-symbols-outlined { font-size: 20px; color: var(--text-ph-active); }
+    .kpi-capital .dc-icon { background: var(--brand-bg); }
+    .kpi-capital .dc-icon .material-symbols-outlined { color: var(--brand); }
+    .kpi-paid .dc-icon { background: var(--success-bg); }
+    .kpi-paid .dc-icon .material-symbols-outlined { color: var(--success); }
+    .kpi-pending .dc-icon { background: var(--error-bg); }
+    .kpi-pending .dc-icon .material-symbols-outlined { color: var(--error); }
+    .kpi-total .dc-icon { background: var(--brand-bg); }
+    .kpi-total .dc-icon .material-symbols-outlined { color: var(--brand); }
 
     .kpi-label {
-      font-size: calc(0.86rem * var(--font-scale));
+      font-size: calc(0.76rem * var(--font-scale));
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--text-body);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
     }
+    .kpi-value {
+      font-size: calc(1.65rem * var(--font-scale));
+      font-weight: 700;
+      color: var(--text-body);
+      line-height: 1.15;
+    }
+    .kpi-capital .kpi-value { color: var(--brand); }
+    .kpi-paid .kpi-value { color: var(--success); }
+    .kpi-pending .kpi-value { color: var(--error); }
+    .kpi-sub { font-size: calc(0.84rem * var(--font-scale)); color: var(--text-ph-active); }
 
-    .kpi-value { font-size: calc(1.75rem * var(--font-scale)); font-weight: 800; color: #ffffff; line-height: 1.15; }
-    .kpi-capital .kpi-value { color: var(--cyan); }
-    .kpi-paid .kpi-value { color: var(--lime); }
-    .kpi-pending .kpi-value { color: var(--red); }
-    .kpi-sub { font-size: calc(0.88rem * var(--font-scale)); color: var(--text-muted); }
-
-    /* Card */
+    /* Card (DS v1.0: #FFFFFF sobre #FAFAFA, 15px, sin sombra ni stroke) */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface-0);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
     }
+    @media (max-width: 560px) { .card { padding: 16px; } }
 
     .card-header {
       display: flex;
@@ -312,53 +563,53 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-
-    .card-title { margin: 0; font-size: calc(1.15rem * var(--font-scale)); font-weight: 700; color: var(--text); }
-    .card-subtitle { margin: 2px 0 0; font-size: calc(0.9rem * var(--font-scale)); color: var(--text-muted); }
+    .card-title { margin: 0; font-size: calc(1.12rem * var(--font-scale)); font-weight: 700; color: var(--text-body); }
+    .card-subtitle { margin: 2px 0 0; font-size: calc(0.86rem * var(--font-scale)); color: var(--text-ph-active); }
 
     /* Progress Bar */
     .progress-track {
       width: 100%;
-      height: 28px;
-      background: var(--red-soft);
-      border: 1px solid var(--red-border);
-      border-radius: 999px;
+      height: 24px;
+      background: var(--error-bg);
+      border-radius: var(--radius-full);
       overflow: hidden;
       display: flex;
       margin: 12px 0;
     }
-
     .progress-fill-paid {
-      background: linear-gradient(90deg, #84cc16, #a3e635);
+      background: var(--success);
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #070b12;
-      font-weight: 800;
-      font-size: calc(0.82rem * var(--font-scale));
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: calc(0.78rem * var(--font-scale));
       transition: width 0.35s ease;
       min-width: 0;
       overflow: hidden;
     }
-
-    .progress-legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: calc(0.92rem * var(--font-scale)); }
-    .legend-item { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-    .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+    .progress-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: calc(0.88rem * var(--font-scale)); color: var(--text-body); }
+    .legend-item { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
     /* Charts Grid */
-    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
     .svg-box { width: 100%; overflow-x: auto; }
 
     /* Year Cards Grid */
-    .years-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .years-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (max-width: 760px) { .years-grid { grid-template-columns: 1fr; } }
 
-    .year-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--surface-soft); }
+    .year-card {
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface-1);
+    }
     .year-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .year-title { font-size: calc(1.15rem * var(--font-scale)); font-weight: 800; color: #ffffff; }
-    .year-badge { font-size: calc(0.82rem * var(--font-scale)); font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .year-title { font-size: calc(1.1rem * var(--font-scale)); font-weight: 700; color: var(--text-body); }
+    .year-badge { font-size: calc(0.78rem * var(--font-scale)); font-weight: 500; padding: 4px 12px; border-radius: var(--radius-full); }
 
     .months-mini-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
     @media (max-width: 420px) { .months-mini-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -367,130 +618,118 @@
       padding: 7px 4px;
       border-radius: 8px;
       text-align: center;
-      font-size: calc(0.82rem * var(--font-scale));
-      font-weight: 700;
-      border: 1px solid transparent;
+      font-size: calc(0.78rem * var(--font-scale));
+      font-weight: 600;
       user-select: none;
     }
-    .m-pill.paid { background: var(--lime-soft); color: var(--lime); border-color: var(--lime-border); }
-    .m-pill.partial { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
-    .m-pill.pending { background: var(--red-soft); color: #fca5a5; border-color: var(--red-border); }
-    .m-pill.empty { background: rgba(30, 41, 59, 0.55); color: var(--text-dim); border-color: var(--border); font-weight: 500; }
+    .m-pill.paid { background: var(--success-bg); color: var(--success-text); }
+    .m-pill.partial { background: var(--warning-bg); color: var(--warning-text); }
+    .m-pill.pending { background: var(--error-bg); color: var(--error-text); }
+    .m-pill.empty { background: var(--surface-2); color: var(--text-ph-active); font-weight: 400; }
 
     .year-footer {
-      font-size: calc(0.88rem * var(--font-scale));
+      font-size: calc(0.84rem * var(--font-scale));
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 6px;
-      border-top: 1px dashed var(--border-bright);
+      border-top: 1px solid var(--surface-2);
       padding-top: 8px;
     }
 
-    /* Controls / Filters */
+    /* Controls / Filters & Form Inputs (DS v1.0) */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      padding: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: var(--surface-1);
+      border-radius: var(--radius);
     }
-
-    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     select, input[type="number"], input[type="date"], input[type="text"], input[type="password"] {
       font-family: inherit;
-      font-size: calc(0.95rem * var(--font-scale));
+      font-size: calc(0.9rem * var(--font-scale));
     }
 
     .form-select, .form-input {
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-bright);
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--surface-2);
+      background: var(--surface-0);
+      color: var(--text-body);
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
-    /* Admin Banner & Abono Form */
-    .admin-bar {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(163, 230, 53, 0.1));
-      border: 1px solid var(--cyan-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .form-select:hover, .form-input:hover { border-color: var(--surface-3); }
+    .form-select:focus, .form-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
     }
+    .form-input::placeholder { color: var(--text-ph-active); }
 
+    /* Admin Abono Form (DS v1.0) */
     .edit-panel {
-      background: rgba(14, 165, 233, 0.08);
-      border: 1px solid var(--cyan-border);
-      border-radius: 14px;
-      padding: 16px;
+      background: var(--brand-bg);
+      border-radius: var(--radius);
+      padding: 18px 20px;
       margin-bottom: 16px;
     }
-
     .abono-form-grid {
       display: grid;
-      grid-template-columns: 150px 165px 205px 1fr;
-      gap: 10px;
+      grid-template-columns: 155px 165px 225px 1fr;
+      gap: 12px;
       align-items: end;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     @media (max-width: 920px) { .abono-form-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 540px) { .abono-form-grid { grid-template-columns: 1fr; } }
 
-    .field-col { display: flex; flex-direction: column; gap: 4px; }
-    .field-col label { font-size: calc(0.84rem * var(--font-scale)); font-weight: 700; color: var(--cyan); }
+    .field-col { display: flex; flex-direction: column; gap: 5px; }
+    .field-col label { font-size: calc(0.78rem * var(--font-scale)); font-weight: 600; color: var(--text-body); }
 
     .receipt-picker-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px dashed var(--border-bright);
+      border-top: 1px solid rgba(124, 58, 237, 0.18);
     }
 
     .receipt-preview-chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--lime-border);
-      border-radius: 10px;
-      padding: 4px 10px;
-      font-size: calc(0.84rem * var(--font-scale));
-      color: var(--lime);
+      background: var(--surface-0);
+      border-radius: var(--radius-full);
+      padding: 4px 12px 4px 6px;
+      font-size: calc(0.82rem * var(--font-scale));
+      font-weight: 500;
+      color: var(--success-text);
     }
-
     .receipt-preview-chip img {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 50%;
     }
-
     .chip-clear-btn {
       width: 24px;
       height: 24px;
-      border-radius: 999px;
-      border: 1px solid var(--red-border);
-      background: var(--red-soft);
-      color: var(--red);
-      font-weight: 800;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--error-bg);
+      color: var(--error);
+      font-weight: 700;
       font-size: 0.78rem;
       line-height: 1;
       display: inline-flex;
@@ -500,48 +739,61 @@
       padding: 0;
       margin-left: 2px;
     }
-    .chip-clear-btn:hover { background: var(--red-strong); color: #fff; }
+    .chip-clear-btn:hover { background: var(--error); color: #FFFFFF; }
 
     /* Table & Mobile Cards */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); background: var(--surface-0); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface-0); }
     th, td {
       padding: 12px 14px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
-      font-size: calc(0.94rem * var(--font-scale));
+      border-bottom: 1px solid var(--surface-2);
+      font-size: calc(0.9rem * var(--font-scale));
+      color: var(--text-body);
     }
-    th { background: var(--surface-soft); color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+    th {
+      background: var(--surface-1);
+      color: var(--text-body);
+      font-size: calc(0.75rem * var(--font-scale));
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
     tr:last-child td { border-bottom: none; }
-    tr.row-paid { background: rgba(163, 230, 53, 0.06); }
+    tr.row-paid { background: rgba(0, 184, 107, 0.05); }
 
+    /* Badges (DS v1.0) */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: calc(0.84rem * var(--font-scale));
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-weight: 500;
+      font-size: calc(0.78rem * var(--font-scale));
       white-space: nowrap;
     }
-    .badge-paid { background: var(--lime-soft); color: var(--lime); border: 1px solid var(--lime-border); }
-    .badge-pending { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
-    .badge-capital { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-border); }
+    .badge-paid { background: var(--success-bg); color: var(--success-text); }
+    .badge-pending { background: var(--error-bg); color: var(--error-text); }
+    .badge-partial { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-capital { background: var(--brand-bg); color: var(--brand); }
 
     .toggle-pay-btn {
       min-height: 38px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: none;
       font-family: inherit;
-      font-size: calc(0.86rem * var(--font-scale));
-      font-weight: 700;
+      font-size: calc(0.82rem * var(--font-scale));
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.1s ease;
     }
-    .toggle-pay-btn.is-paid { background: var(--lime-soft); color: var(--lime); border-color: var(--lime-border); }
-    .toggle-pay-btn.is-partial { background: rgba(250, 204, 21, 0.14); color: #facc15; border-color: rgba(250, 204, 21, 0.35); }
-    .toggle-pay-btn.is-pending { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .toggle-pay-btn:active { transform: scale(0.97); }
+    .toggle-pay-btn.is-paid { background: var(--success-bg); color: var(--success-text); }
+    .toggle-pay-btn.is-partial { background: var(--warning-bg); color: var(--warning-text); }
+    .toggle-pay-btn.is-pending { background: var(--error-bg); color: var(--error-text); }
 
     .mobile-list { display: none; flex-direction: column; gap: 10px; }
     @media (max-width: 720px) {
@@ -550,23 +802,22 @@
     }
 
     .mobile-row-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: var(--surface-soft);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: var(--surface-0);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .mobile-row-card.is-paid { border-left: 5px solid var(--lime); }
-    .mobile-row-card.is-partial { border-left: 5px solid #facc15; }
-    .mobile-row-card.is-pending { border-left: 5px solid var(--red-strong); }
-    .mobile-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mobile-row-card.is-paid { border-left: 4px solid var(--success); }
+    .mobile-row-card.is-partial { border-left: 4px solid var(--warning); }
+    .mobile-row-card.is-pending { border-left: 4px solid var(--error); }
+    .mobile-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .mobile-row-meta {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      font-size: calc(0.9rem * var(--font-scale));
+      font-size: calc(0.86rem * var(--font-scale));
       color: var(--text-muted);
     }
 
@@ -576,26 +827,19 @@
       flex-direction: column;
       gap: 10px;
     }
-
     .year-acc-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface-soft);
+      border-radius: var(--radius);
+      background: var(--surface-1);
       overflow: hidden;
-      transition: border-color 0.15s ease;
+      transition: background-color 0.15s ease;
     }
-
-    .year-acc-item.open {
-      border-color: var(--cyan-border);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.08);
-    }
-
     .year-acc-btn {
       width: 100%;
       background: transparent;
       border: none;
-      color: var(--text);
+      color: var(--text-body);
       padding: 14px 16px;
+      min-height: 56px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -606,61 +850,49 @@
       text-align: left;
       transition: background-color 0.15s ease;
     }
-
-    .year-acc-btn:hover {
-      background: rgba(56, 189, 248, 0.06);
-    }
-
+    .year-acc-btn:hover { background: var(--brand-bg); }
     .year-acc-item.open .year-acc-btn {
-      background: rgba(56, 189, 248, 0.1);
-      border-bottom: 1px solid var(--border);
+      background: var(--brand-bg);
     }
-
     .year-acc-left {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-
     .year-acc-chevron {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 28px;
       height: 28px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border-bright);
-      color: var(--cyan);
-      font-weight: 800;
-      transition: transform 0.15s ease;
+      border-radius: 9px;
+      background: var(--surface-0);
+      color: var(--brand);
+      font-weight: 700;
+      transition: transform 0.15s ease, background-color 0.15s ease;
     }
-
     .year-acc-item.open .year-acc-chevron {
       transform: rotate(90deg);
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
+      background: var(--brand);
+      color: #FFFFFF;
     }
-
     .year-acc-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      font-size: calc(0.88rem * var(--font-scale));
+      font-size: calc(0.84rem * var(--font-scale));
     }
-
     .year-acc-body {
       padding: 12px;
-      background: var(--surface);
+      background: var(--surface-1);
     }
 
-    /* Modals */
+    /* Modals / Popups (DS v1.0) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 14, 0.84);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
@@ -670,17 +902,14 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border-bright);
-      border-radius: 18px;
-      max-width: 540px;
+      background: var(--surface-0);
+      border-radius: var(--radius);
+      max-width: 500px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      padding: 24px;
     }
-
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -688,32 +917,39 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-
     .modal-img {
       width: 100%;
       max-height: 62vh;
       object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #05080f;
+      border-radius: var(--radius);
+      background: var(--surface-1);
     }
 
-    /* Toast */
+    /* Upload Dropzone style (DS v1.0) */
+    .upload-zone-bar {
+      border: 2px dashed var(--surface-3);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      background: var(--surface-1);
+      margin-bottom: 14px;
+    }
+
+    /* Toast (DS v1.0 pill) */
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
-      background: var(--surface-3);
-      color: var(--text);
-      border: 1px solid var(--cyan-border);
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      background: var(--text-body);
+      color: var(--surface-0);
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-size: calc(0.88rem * var(--font-scale));
+      font-weight: 500;
       z-index: 120;
       opacity: 0;
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
       pointer-events: none;
       text-align: center;
       max-width: 90vw;
@@ -722,28 +958,17 @@
 
     .footnote {
       text-align: center;
-      color: var(--text-dim);
-      font-size: calc(0.86rem * var(--font-scale));
+      color: var(--text-ph-active);
+      font-size: calc(0.84rem * var(--font-scale));
       margin-top: 28px;
       padding-bottom: 24px;
     }
 
-    .admin-trigger-link {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      cursor: pointer;
-      font-size: inherit;
-      padding: 4px 6px;
-      opacity: 0.55;
-    }
-    .admin-trigger-link:hover { opacity: 1; color: var(--cyan); }
-
     @media print {
-      .nav-wrap, .topbar-actions, .toolbar, .edit-panel, .admin-bar, .no-print { display: none !important; }
-      body { background: #ffffff; color: #0f172a; }
-      .card, .kpi-card, .intro-card, .year-card { background: #ffffff; border-color: #cbd5e1; color: #0f172a; box-shadow: none; break-inside: avoid; }
-      .kpi-value, .card-title, .year-title { color: #0f172a; }
+      .nav-wrap, .topbar-actions, .toolbar, .edit-panel, .no-print { display: none !important; }
+      body { background: #ffffff; color: #1A1A1A; }
+      .card, .kpi-card, .intro-card, .year-card { background: #ffffff; color: #1A1A1A; break-inside: avoid; }
+      .kpi-value, .card-title, .year-title { color: #1A1A1A; }
       .tab-panel { display: block !important; margin-bottom: 24px; }
     }
   </style>
@@ -753,21 +978,28 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>Estado de Cuenta — Préstamo Miguel</h1>
-        <p id="header-subtitle">Préstamo de $82.000.000 (Agosto 2019) · Interés 1,5% mensual · Actualizado automáticamente al mes actual</p>
+        <div class="brand-mark"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+        <div class="brand-text">
+          <h1>Estado de Cuenta</h1>
+          <div class="brand-ver">Préstamo Miguel · Acuerdo 1,5%</div>
+        </div>
       </div>
       <div class="topbar-actions">
         <button type="button" class="btn btn-ghost-light" id="btn-font-toggle" title="Aumentar o reducir tamaño de letra">
-          🔍 Letra Grande
+          <span class="material-symbols-outlined">zoom_in</span> Letra Grande
         </button>
         <button type="button" class="btn btn-ghost-light" id="btn-copy-whatsapp">
-          💬 Copiar resumen WhatsApp
+          <span class="material-symbols-outlined">chat</span> WhatsApp
         </button>
         <button type="button" class="btn btn-ghost-light" id="btn-print">
-          🖨️ Imprimir / PDF
+          <span class="material-symbols-outlined">print</span> Imprimir / PDF
+        </button>
+        <button type="button" class="dm-toggle" id="btn-theme-toggle" title="Cambiar modo claro u oscuro">
+          <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+          <div class="dm-track"><div class="dm-thumb"></div></div>
         </button>
         <button type="button" class="btn btn-primary" id="btn-open-admin">
-          🔐 Iniciar sesión
+          <span class="material-symbols-outlined">lock</span> Iniciar sesión
         </button>
       </div>
     </div>
@@ -775,41 +1007,65 @@
 
   <nav class="nav-wrap" aria-label="Secciones del estado de cuenta">
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="resumen">1. Resumen Claro</button>
-      <button type="button" class="tab-btn" data-tab="detalle">2. Detalle Mes a Mes</button>
+      <button type="button" class="tab-btn active" data-tab="resumen">
+        <span class="material-symbols-outlined">dashboard</span> 1. Resumen Claro
+      </button>
+      <button type="button" class="tab-btn" data-tab="detalle">
+        <span class="material-symbols-outlined">calendar_month</span> 2. Detalle Mes a Mes
+      </button>
     </div>
   </nav>
 
   <main>
+    <!-- COMPACT HERO (DS v1.0) -->
+    <div class="hero-banner">
+      <div class="hero-glow"></div>
+      <div class="hero-ey"><span class="material-symbols-outlined" style="font-size:14px;">verified</span>Resumen financiero actualizado</div>
+      <h2>Estado de Cuenta — <em>Miguel</em></h2>
+      <p id="header-subtitle">Préstamo de $82.000.000 (Agosto 2019) · Interés 1,5% mensual · Actualizado automáticamente al mes actual</p>
+    </div>
+
     <!-- TAB 1: RESUMEN CLARO -->
     <section id="tab-resumen" class="tab-panel active">
       <div class="intro-card">
-        <h2>Explicación sencilla de la cuenta</h2>
+        <h2><span class="material-symbols-outlined">info</span> Explicación sencilla de la cuenta</h2>
         <p id="intro-explanation"></p>
         <div id="active-mode-badges"></div>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card kpi-capital">
-          <div class="kpi-label" id="kpi-capital-label">Capital Actual</div>
+          <div class="kpi-top">
+            <div class="dc-icon"><span class="material-symbols-outlined">account_balance</span></div>
+            <div class="kpi-label" id="kpi-capital-label">Capital Actual</div>
+          </div>
           <div class="kpi-value tabular" id="kpi-capital">$82.000.000</div>
           <div class="kpi-sub" id="kpi-capital-sub">Entregado en agosto de 2019 · Tasa 1,5% mensual ($1.230.000/mes)</div>
         </div>
 
         <div class="kpi-card kpi-paid">
-          <div class="kpi-label">Ya Pagado</div>
+          <div class="kpi-top">
+            <div class="dc-icon"><span class="material-symbols-outlined">check_circle</span></div>
+            <div class="kpi-label">Ya Pagado</div>
+          </div>
           <div class="kpi-value tabular" id="kpi-paid">$9.840.000</div>
           <div class="kpi-sub" id="kpi-paid-sub">8 meses pagados</div>
         </div>
 
         <div class="kpi-card kpi-pending">
-          <div class="kpi-label">Intereses Pendientes</div>
+          <div class="kpi-top">
+            <div class="dc-icon"><span class="material-symbols-outlined">schedule</span></div>
+            <div class="kpi-label">Intereses Pendientes</div>
+          </div>
           <div class="kpi-value tabular" id="kpi-pending">$99.630.000</div>
           <div class="kpi-sub" id="kpi-pending-sub">81 meses pendientes de pago</div>
         </div>
 
         <div class="kpi-card kpi-total">
-          <div class="kpi-label">Saldo Total Actual</div>
+          <div class="kpi-top">
+            <div class="dc-icon"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+            <div class="kpi-label">Saldo Total Actual</div>
+          </div>
           <div class="kpi-value tabular" id="kpi-total">$181.630.000</div>
           <div class="kpi-sub" id="kpi-total-sub">Capital + Intereses pendientes</div>
         </div>
@@ -833,7 +1089,7 @@
             <h3 class="card-title">Avance de pagos mensuales</h3>
             <p class="card-subtitle" id="progress-subtitle">Comparación entre meses pagados y meses pendientes al mes actual</p>
           </div>
-          <strong class="tabular" id="progress-ratio" style="font-size: calc(1.05rem * var(--font-scale)); color: var(--text);"></strong>
+          <strong class="tabular" id="progress-ratio" style="font-size: calc(1rem * var(--font-scale)); color: var(--brand);"></strong>
         </div>
 
         <div class="progress-track" aria-label="Barra de progreso de meses pagados">
@@ -841,8 +1097,8 @@
         </div>
 
         <div class="progress-legend">
-          <span class="legend-item"><span class="dot" style="background: var(--lime);"></span> <span id="legend-paid"></span></span>
-          <span class="legend-item"><span class="dot" style="background: var(--red-strong);"></span> <span id="legend-pending"></span></span>
+          <span class="legend-item"><span class="dot" style="background: var(--success);"></span> <span id="legend-paid"></span></span>
+          <span class="legend-item"><span class="dot" style="background: var(--error);"></span> <span id="legend-pending"></span></span>
         </div>
       </div>
 
@@ -874,7 +1130,7 @@
         <div class="card-header">
           <div>
             <h3 class="card-title">Calendario Visual Año por Año</h3>
-            <p class="card-subtitle">Verde lima = mes pagado · Rojo coral = mes pendiente · Gris = mes anterior al préstamo</p>
+            <p class="card-subtitle">Verde = mes pagado · Amarillo = abono parcial · Rojo = mes pendiente · Gris = anterior al préstamo</p>
           </div>
         </div>
         <div class="years-grid" id="years-calendar"></div>
@@ -887,15 +1143,15 @@
         <div class="card-header">
           <div>
             <h3 class="card-title">Registro Completo Mes a Mes</h3>
-            <p class="card-subtitle">Historial mensual detallado y comprobantes de pago (solo lectura).</p>
+            <p class="card-subtitle">Historial mensual detallado y comprobantes de pago.</p>
           </div>
         </div>
 
         <!-- Admin Abono Creator (ONLY visible in admin mode) -->
         <div class="edit-panel no-print" id="edit-panel" style="display: none;">
           <div>
-            <strong style="color: var(--cyan);">Registrar nuevo abono</strong>
-            <div style="font-size: 0.86em; color: var(--text-muted);">
+            <strong style="color: var(--brand); display:inline-flex; align-items:center; gap:6px;"><span class="material-symbols-outlined">payments</span> Registrar nuevo abono</strong>
+            <div style="font-size: 0.86em; color: var(--text-muted); margin-top:4px;">
               Si el abono es para <strong>intereses</strong>, se autocompletan los meses pendientes en orden hasta donde alcance el valor (y el sobrante queda como abono parcial en el siguiente mes), asociando la foto del recibo a esos meses.
             </div>
           </div>
@@ -923,12 +1179,12 @@
           </div>
 
           <div class="receipt-picker-row">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-abono-camera">📷 Tomar foto recibo</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-abono-gallery">🖼️ Elegir de galería</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-abono-camera"><span class="material-symbols-outlined">photo_camera</span> Tomar foto recibo</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-abono-gallery"><span class="material-symbols-outlined">upload_file</span> Elegir de galería</button>
             <input type="file" id="input-abono-camera" accept="image/*" capture="environment" style="display:none;" />
             <input type="file" id="input-abono-gallery" accept="image/*" style="display:none;" />
             <span id="abono-receipt-preview"></span>
-            <button type="button" class="btn btn-success btn-sm" id="btn-add-abono" style="margin-left: auto;">💾 Guardar Abono</button>
+            <button type="button" class="btn btn-success btn-sm" id="btn-add-abono" style="margin-left: auto;"><span class="material-symbols-outlined">check_circle</span> Guardar Abono</button>
           </div>
 
           <div id="edit-abonos-list" style="margin-top: 12px;"></div>
@@ -936,10 +1192,10 @@
 
         <div class="toolbar">
           <div class="filter-group">
-            <label for="filter-year" style="font-weight: 700;">Año:</label>
+            <label for="filter-year" style="font-weight: 600;">Año:</label>
             <select id="filter-year" class="form-select"></select>
 
-            <label for="filter-status" style="font-weight: 700;">Estado:</label>
+            <label for="filter-status" style="font-weight: 600;">Estado:</label>
             <select id="filter-status" class="form-select">
               <option value="all">Todos los meses</option>
               <option value="paid">Solo pagados</option>
@@ -948,7 +1204,7 @@
           </div>
         </div>
 
-        <div id="filtered-summary" class="intro-card" style="padding: 12px 16px; margin-bottom: 14px;"></div>
+        <div id="filtered-summary" class="intro-card" style="padding: 14px 16px; margin-bottom: 14px;"></div>
 
         <div class="year-acc-list" id="detail-accordion"></div>
       </div>
@@ -963,13 +1219,13 @@
   <div class="modal-backdrop" id="modal-viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
     <div class="modal-box">
       <div class="modal-header">
-        <strong id="viewer-title" style="color: var(--cyan);">Comprobante de Pago</strong>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-close-viewer">✕ Cerrar</button>
+        <strong id="viewer-title" style="color: var(--brand);">Comprobante de Pago</strong>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-close-viewer"><span class="material-symbols-outlined">close</span> Cerrar</button>
       </div>
       <img id="viewer-img" class="modal-img" alt="Foto del comprobante de pago" />
-      <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86em; color: var(--text-muted);">
+      <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap:8px; flex-wrap:wrap; font-size: 0.86em; color: var(--text-muted);">
         <span id="viewer-filename"></span>
-        <a id="viewer-download" class="btn btn-outline btn-sm" download>⬇️ Descargar foto</a>
+        <a id="viewer-download" class="btn btn-outline btn-sm" download><span class="material-symbols-outlined">download</span> Descargar foto</a>
       </div>
     </div>
   </div>
@@ -978,23 +1234,27 @@
   <div class="modal-backdrop" id="modal-upload" role="dialog" aria-modal="true" aria-labelledby="upload-title">
     <div class="modal-box">
       <div class="modal-header">
-        <strong id="upload-title" style="color: var(--cyan);">Subir Comprobante del Mes</strong>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-close-upload">✕ Cerrar</button>
+        <strong id="upload-title" style="color: var(--brand);">Subir Comprobante del Mes</strong>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-close-upload"><span class="material-symbols-outlined">close</span> Cerrar</button>
       </div>
-      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.92em;">
-        El archivo se guardará con el nombre: <strong id="upload-target-name" style="color: var(--lime);"></strong>
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.9em;">
+        El archivo se guardará como: <strong id="upload-target-name" style="color: var(--brand);"></strong>
       </p>
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-        <button type="button" class="btn btn-primary" id="btn-month-camera" style="flex: 1;">📷 Tomar foto</button>
-        <button type="button" class="btn btn-outline" id="btn-month-gallery" style="flex: 1;">🖼️ Galería</button>
+      <div class="upload-zone-bar">
+        <span class="material-symbols-outlined" style="font-size:32px;color:var(--brand);display:block;margin-bottom:6px;">upload_file</span>
+        <div style="font-size:0.9em;font-weight:600;margin-bottom:10px;">Elige la foto del recibo</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-month-camera"><span class="material-symbols-outlined">photo_camera</span> Tomar foto</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-month-gallery"><span class="material-symbols-outlined">upload_file</span> Galería</button>
+        </div>
         <input type="file" id="input-month-camera" accept="image/*" capture="environment" style="display:none;" />
         <input type="file" id="input-month-gallery" accept="image/*" style="display:none;" />
       </div>
       <div id="month-upload-preview-wrap" style="display: none; text-align: center;">
         <img id="month-upload-preview" class="modal-img" alt="Vista previa del comprobante" style="max-height: 45vh;" />
         <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
-          <button type="button" class="btn btn-danger-outline" id="btn-clear-month-upload">✕ Quitar foto</button>
-          <button type="button" class="btn btn-success" id="btn-confirm-month-upload">💾 Guardar comprobante y pago</button>
+          <button type="button" class="btn btn-danger-outline" id="btn-clear-month-upload"><span class="material-symbols-outlined">close</span> Quitar foto</button>
+          <button type="button" class="btn btn-success" id="btn-confirm-month-upload"><span class="material-symbols-outlined">check_circle</span> Guardar comprobante y pago</button>
         </div>
       </div>
     </div>
@@ -1002,12 +1262,12 @@
 
   <!-- MODAL: LOGIN ADMINISTRADOR -->
   <div class="modal-backdrop" id="modal-admin-login" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:400px;">
       <div class="modal-header">
-        <strong id="admin-login-title" style="color: var(--cyan);">🔐 Iniciar Sesión — Administrador</strong>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-close-admin-login">✕ Cerrar</button>
+        <strong id="admin-login-title" style="color: var(--brand); display:inline-flex; align-items:center; gap:6px;"><span class="material-symbols-outlined">lock</span> Iniciar Sesión — Administrador</strong>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-close-admin-login"><span class="material-symbols-outlined">close</span> Cerrar</button>
       </div>
-      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.92em;">
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.9em;">
         Ingresa tu usuario y contraseña para registrar pagos, abonos y subir fotos de comprobantes.
       </p>
       <div class="field-col" style="margin-bottom: 10px;">
@@ -1018,33 +1278,33 @@
         <label for="input-admin-pass">Contraseña</label>
         <input type="password" id="input-admin-pass" class="form-input" placeholder="Contraseña" autocomplete="current-password" />
       </div>
-      <label style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 0.9em; color: var(--text-muted); cursor: pointer;">
-        <input type="checkbox" id="chk-remember-admin" checked style="width: 18px; height: 18px; accent-color: var(--cyan);" />
+      <label style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 0.88em; color: var(--text-muted); cursor: pointer;">
+        <input type="checkbox" id="chk-remember-admin" checked style="width: 18px; height: 18px; accent-color: var(--brand);" />
         <span>Mantener sesión abierta en este dispositivo</span>
       </label>
       <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn btn-primary" id="btn-admin-login">🔓 Ingresar</button>
+        <button type="button" class="btn btn-primary" id="btn-admin-login"><span class="material-symbols-outlined">lock_open</span> Ingresar</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: CONEXIÓN CON GITHUB (OPCIONAL 1 VEZ POR DISPOSITIVO) -->
   <div class="modal-backdrop" id="modal-gh-connect" role="dialog" aria-modal="true" aria-labelledby="gh-connect-title">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:440px;">
       <div class="modal-header">
-        <strong id="gh-connect-title" style="color: var(--cyan);">⚙️ Conexión Automática con GitHub</strong>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-close-gh-connect">✕ Cerrar</button>
+        <strong id="gh-connect-title" style="color: var(--brand);">Conexión Automática con GitHub</strong>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-close-gh-connect"><span class="material-symbols-outlined">close</span> Cerrar</button>
       </div>
       <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.9em;">
-        Para que el botón <strong>☁️ Guardar y Publicar</strong> suba los cambios y las fotos directo desde tu celular sin usar computador, conecta tu Token de GitHub una sola vez en este dispositivo:
+        Conecta tu Token de GitHub una sola vez en este dispositivo para guardar cambios y fotos:
       </p>
       <div class="field-col" style="margin-bottom: 12px;">
         <label for="input-gh-token">Token de GitHub (opcional)</label>
         <input type="password" id="input-gh-token" class="form-input" placeholder="github_pat_..." autocomplete="off" />
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-        <button type="button" class="btn btn-primary" id="btn-verify-token" style="flex: 1;">✅ Guardar conexión</button>
-        <button type="button" class="btn btn-danger-outline" id="btn-clear-token">🗑️ Desconectar</button>
+        <button type="button" class="btn btn-primary" id="btn-verify-token" style="flex: 1;">Guardar conexión</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-clear-token">Desconectar</button>
       </div>
     </div>
   </div>
@@ -1053,8 +1313,8 @@
   <div class="modal-backdrop" id="modal-edit-abono" role="dialog" aria-modal="true" aria-labelledby="edit-abono-title">
     <div class="modal-box">
       <div class="modal-header">
-        <strong id="edit-abono-title" style="color: var(--cyan);">✏️ Editar Abono</strong>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-close-edit-abono">✕ Cerrar</button>
+        <strong id="edit-abono-title" style="color: var(--brand); display:inline-flex; align-items:center; gap:6px;"><span class="material-symbols-outlined">edit</span> Editar Abono</strong>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-close-edit-abono"><span class="material-symbols-outlined">close</span> Cerrar</button>
       </div>
       <div class="field-col" style="margin-bottom: 10px;">
         <label for="edit-abono-fecha">Fecha del abono</label>
@@ -1076,14 +1336,14 @@
         <input type="text" id="edit-abono-nota" class="form-input" placeholder="Ej: Transferencia Bancolombia" />
       </div>
       <div class="receipt-picker-row" style="margin-bottom: 14px;">
-        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-camera">📷 Cambiar foto</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-gallery">🖼️ Galería</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-camera"><span class="material-symbols-outlined">photo_camera</span> Cambiar foto</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-edit-abono-gallery"><span class="material-symbols-outlined">upload_file</span> Galería</button>
         <input type="file" id="input-edit-abono-camera" accept="image/*" capture="environment" style="display:none;" />
         <input type="file" id="input-edit-abono-gallery" accept="image/*" style="display:none;" />
         <span id="edit-abono-receipt-preview"></span>
       </div>
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
-        <button type="button" class="btn btn-success" id="btn-save-edit-abono" style="width: 100%;">💾 Guardar cambios</button>
+        <button type="button" class="btn btn-success" id="btn-save-edit-abono" style="width: 100%;"><span class="material-symbols-outlined">check_circle</span> Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -1138,6 +1398,7 @@
         localBridgeHasToken: false,
         adminCreds: null,
         largeText: false,
+        theme: 'light',
         publishing: false,
         openYear: null
       };
@@ -1183,11 +1444,12 @@
         try {
           const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
           if (typeof p.largeText === 'boolean') ui.largeText = p.largeText;
+          if (p.theme === 'dark' || p.theme === 'light') ui.theme = p.theme;
         } catch {}
       }
 
       function savePrefs() {
-        try { localStorage.setItem(PREF_KEY, JSON.stringify({ largeText: ui.largeText })); } catch {}
+        try { localStorage.setItem(PREF_KEY, JSON.stringify({ largeText: ui.largeText, theme: ui.theme })); } catch {}
       }
 
       async function loadPagosJson() {
@@ -1480,12 +1742,12 @@
             const isCap = a.tipo === 'capital';
             const typeBadge = `<span class="badge ${isCap ? 'badge-capital' : 'badge-paid'}">${isCap ? 'Abono a capital' : 'Abono a intereses'}</span>`;
             const recBtn = a.comprobante
-              ? `<button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${a.comprobante}" data-title="Comprobante Abono (${a.fecha})">📎 Ver recibo</button>`
+              ? `<button type="button" class="btn btn-outline btn-sm view-receipt-btn" data-path="${a.comprobante}" data-title="Comprobante Abono (${a.fecha})"><span class="material-symbols-outlined" style="font-size:16px;">receipt_long</span> Ver recibo</button>`
               : '<span style="color:var(--text-dim);">—</span>';
             const actionBtns = ui.isAdmin
               ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}">✏️ Editar</button>
-                  <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}">🗑️ Quitar</button>
+                  <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}"><span class="material-symbols-outlined" style="font-size:16px;">edit</span> Editar</button>
+                  <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}"><span class="material-symbols-outlined" style="font-size:16px;">delete</span> Quitar</button>
                 </div>`
               : '';
             html += `<tr>
@@ -1539,12 +1801,16 @@
         const plotH = H - padT - padB;
         const slot = plotW / years.length;
         const barW = Math.min(38, slot * 0.62);
+        const isDark = ui.theme === 'dark';
+        const gridColor = isDark ? '#2A2A2A' : '#E7E7E7';
+        const axisTextColor = isDark ? '#888888' : '#999999';
+        const labelColor = isDark ? '#F0F0F0' : '#1A1A1A';
 
         let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="Gráfico de intereses por año">`;
         [0, 5000000, 10000000, 15000000].forEach(val => {
           const y = padT + plotH - (val / maxVal) * plotH;
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,3" />`;
-          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmtShortM(val)}</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-dasharray="3,3" />`;
+          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${axisTextColor}">${fmtShortM(val)}</text>`;
         });
 
         years.forEach((yr, idx) => {
@@ -1557,19 +1823,19 @@
           const yPaid = padT + plotH - paidH;
 
           if (pendH > 0) {
-            svg += `<rect x="${x}" y="${yPend}" width="${barW}" height="${pendH}" rx="4" fill="#ef4444" fill-opacity="0.82">
+            svg += `<rect x="${x}" y="${yPend}" width="${barW}" height="${pendH}" rx="4" fill="#E5003B" fill-opacity="0.86">
               <title>${yr}: Pendiente ${fmtCOP(yObj.pendingSum)} (${yObj.pendingCount} meses)</title>
             </rect>`;
           }
           if (paidH > 0) {
-            svg += `<rect x="${x}" y="${yPaid}" width="${barW}" height="${paidH}" rx="4" fill="#a3e635">
+            svg += `<rect x="${x}" y="${yPaid}" width="${barW}" height="${paidH}" rx="4" fill="#00B86B">
               <title>${yr}: Pagado ${fmtCOP(yObj.paidSum)} (${yObj.paidCount} meses)</title>
             </rect>`;
           }
 
           const totalYr = yObj.paidSum + yObj.pendingSum;
-          svg += `<text x="${x + barW / 2}" y="${Math.max(12, yPend - 5)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">${fmtShortM(totalYr)}</text>`;
-          svg += `<text x="${x + barW / 2}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#94a3b8">${yr}</text>`;
+          svg += `<text x="${x + barW / 2}" y="${Math.max(12, yPend - 5)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${labelColor}">${fmtShortM(totalYr)}</text>`;
+          svg += `<text x="${x + barW / 2}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${labelColor}">${yr}</text>`;
         });
 
         svg += `</svg>`;
@@ -1578,9 +1844,9 @@
 
       function renderBreakdownChart(metrics) {
         const items = [
-          { label: 'Capital actual', value: metrics.currentCapital, color: '#38bdf8' },
-          { label: 'Intereses pendientes', value: metrics.pendingInterest, color: '#ef4444' },
-          { label: 'Total ya pagado', value: metrics.totalPaidAll, color: '#a3e635' }
+          { label: 'Capital actual', value: metrics.currentCapital, color: 'var(--brand)' },
+          { label: 'Intereses pendientes', value: metrics.pendingInterest, color: 'var(--error)' },
+          { label: 'Total ya pagado', value: metrics.totalPaidAll, color: 'var(--success)' }
         ];
         const maxVal = Math.max(...items.map(i => i.value), 1);
 
@@ -1593,8 +1859,8 @@
                 <span>${item.label}</span>
                 <span class="tabular" style="color:${item.color};">${fmtCOP(item.value)}</span>
               </div>
-              <div style="width:100%; height:18px; background:#131b29; border:1px solid #1e293b; border-radius:999px; overflow:hidden;">
-                <div style="width:${w}%; height:100%; background:${item.color}; border-radius:999px;"></div>
+              <div style="width:100%; height:16px; background:var(--surface-2); border-radius:var(--radius-full); overflow:hidden;">
+                <div style="width:${w}%; height:100%; background:${item.color}; border-radius:var(--radius-full);"></div>
               </div>
             </div>
           `;
@@ -1711,13 +1977,13 @@
           box.innerHTML = `<div style="font-size:0.88em; color:var(--text-muted);">Aún no hay abonos adicionales registrados.</div>`;
           return;
         }
-        let html = `<div style="display:flex; flex-direction:column; gap:6px;">`;
+        let html = `<div style="display:flex; flex-direction:column; gap:8px;">`;
         metrics.abonos.forEach((a, i) => {
-          html += `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:var(--surface-soft); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
-            <span><strong>${a.fecha}</strong> · ${a.tipo === 'capital' ? 'A capital' : 'A intereses'} · <strong class="tabular">${fmtCOP(a.valor)}</strong> ${a.nota ? '(' + a.nota + ')' : ''} ${a.comprobante ? '· 📎 ' + a.comprobante.split('/').pop() : ''}</span>
+          html += `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:var(--surface-0); padding:10px 14px; border-radius:var(--radius);">
+            <span><strong>${a.fecha}</strong> · ${a.tipo === 'capital' ? 'A capital' : 'A intereses'} · <strong class="tabular">${fmtCOP(a.valor)}</strong> ${a.nota ? '(' + a.nota + ')' : ''} ${a.comprobante ? '· <span class="material-symbols-outlined" style="font-size:16px;color:var(--brand);">receipt_long</span> ' + a.comprobante.split('/').pop() : ''}</span>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}">✏️ Editar</button>
-              <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}">🗑️ Quitar</button>
+              <button type="button" class="btn btn-outline btn-sm edit-abono-btn" data-idx="${i}"><span class="material-symbols-outlined" style="font-size:16px;">edit</span> Editar</button>
+              <button type="button" class="btn btn-danger-outline del-abono-btn" data-idx="${i}"><span class="material-symbols-outlined" style="font-size:16px;">delete</span> Quitar</button>
             </div>
           </div>`;
         });
@@ -1798,7 +2064,7 @@
                 ? '✓ Pagado (clic para cambiar)'
                 : (r.partial ? `◐ Parcial: ${fmtCOP(r.paidAmount)} (clic para completar)` : '• Pendiente (clic para marcar)');
               const statusBadgeText = r.paid ? '✓ Pagado' : (r.partial ? '◐ Parcial' : '• Pendiente');
-              const statusBadgeClass = r.paid ? 'badge-paid' : (r.partial ? 'badge-capital' : 'badge-pending');
+              const statusBadgeClass = r.paid ? 'badge-paid' : (r.partial ? 'badge-partial' : 'badge-pending');
 
               const statusHtml = ui.isAdmin
                 ? `<button type="button" class="toggle-pay-btn ${statusClass}" data-key="${r.key}" data-int="${r.interest}">
@@ -1955,17 +2221,23 @@
       }
 
       function renderAll() {
+        document.documentElement.setAttribute('data-theme', ui.theme);
+        document.getElementById('theme-icon').textContent = ui.theme === 'dark' ? 'light_mode' : 'dark_mode';
+
         document.body.classList.toggle('large-text', ui.largeText);
-        document.getElementById('btn-font-toggle').classList.toggle('active', ui.largeText);
-        document.getElementById('btn-font-toggle').textContent = ui.largeText ? '🔍 Letra Normal' : '🔍 Letra Grande';
+        const fontBtn = document.getElementById('btn-font-toggle');
+        fontBtn.classList.toggle('active', ui.largeText);
+        fontBtn.innerHTML = ui.largeText
+          ? '<span class="material-symbols-outlined">zoom_out</span> Letra Normal'
+          : '<span class="material-symbols-outlined">zoom_in</span> Letra Grande';
 
         document.getElementById('edit-panel').style.display = ui.isAdmin ? 'block' : 'none';
         const topLoginBtn = document.getElementById('btn-open-admin');
         if (ui.isAdmin) {
-          topLoginBtn.textContent = '🚪 Cerrar sesión (Builes)';
+          topLoginBtn.innerHTML = '<span class="material-symbols-outlined">logout</span> Cerrar sesión (Builes)';
           topLoginBtn.classList.add('active');
         } else {
-          topLoginBtn.textContent = '🔐 Iniciar sesión';
+          topLoginBtn.innerHTML = '<span class="material-symbols-outlined">lock</span> Iniciar sesión';
           topLoginBtn.classList.remove('active');
         }
 
@@ -2178,6 +2450,12 @@
 
       document.getElementById('btn-font-toggle').addEventListener('click', () => {
         ui.largeText = !ui.largeText;
+        savePrefs();
+        renderAll();
+      });
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        ui.theme = ui.theme === 'dark' ? 'light' : 'dark';
         savePrefs();
         renderAll();
       });
